@@ -1,34 +1,34 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 
 export function usePagedItems(items, pageSize, resetKey = '') {
-  const [page, setPage] = useState(0);
+  // Guarda o primeiro item à vista, e não o número da página: assim, quando muda
+  // quantas linhas cabem (girar o celular, barra do navegador), o pai continua
+  // no mesmo ponto da lista.
+  const [first, setFirst] = useState(0);
+  const lastResetKey = useRef(resetKey);
   const total = items.length;
   const size = Math.max(1, pageSize);
-  const pageCount = Math.max(1, Math.ceil(total / size) || 1);
+  const pageCount = Math.max(1, Math.ceil(total / size));
 
+  // Só busca, filtro e ordem voltam para o começo.
   useEffect(() => {
-    setPage(0);
-  }, [resetKey, size]);
+    if (lastResetKey.current === resetKey) return;
+    lastResetKey.current = resetKey;
+    setFirst(0);
+  }, [resetKey]);
 
-  const current = Math.min(page, pageCount - 1);
-
-  useEffect(() => {
-    if (page !== current) setPage(current);
-  }, [page, current]);
-
-  const slice = useMemo(() => {
-    const start = current * size;
-    return items.slice(start, start + size);
-  }, [items, current, size]);
+  const page = Math.min(Math.floor(first / size), pageCount - 1);
+  const start = page * size;
+  const slice = useMemo(() => items.slice(start, start + size), [items, start, size]);
 
   return {
-    page: current,
-    setPage,
+    page,
+    setPage: (next) => setFirst(Math.max(0, next) * size),
     pageCount,
     pageSize: size,
     slice,
     total,
-    from: total === 0 ? 0 : current * size + 1,
-    to: current * size + slice.length,
+    from: total === 0 ? 0 : start + 1,
+    to: start + slice.length,
   };
 }
