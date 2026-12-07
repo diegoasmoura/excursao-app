@@ -17,6 +17,7 @@ export default function TripDetails({
   highlightPersonId,
   alert,
   onBack,
+  leaveGuard,
   onPassengersChange,
   onCancelTrip,
   onRestoreTrip,
@@ -263,16 +264,26 @@ export default function TripDetails({
     showFeedback('success', 'Anotações gravadas.');
   };
 
+  /** Devolve true se pode sair da viagem. */
+  const askLeave = () =>
+    confirm({
+      title: 'Anotações sem gravar',
+      message: 'Você escreveu e ainda não gravou. Se sair agora, este texto se perde.',
+      confirmLabel: 'Sair sem gravar',
+      cancelLabel: 'Ficar e gravar',
+    });
+
+  // o voltar do celular também pergunta antes de perder o texto
+  useEffect(() => {
+    if (!leaveGuard) return undefined;
+    leaveGuard.current = notesDirty ? askLeave : null;
+    return () => {
+      leaveGuard.current = null;
+    };
+  }, [notesDirty]);
+
   const handleBack = async () => {
-    if (notesDirty) {
-      const ok = await confirm({
-        title: 'Anotações sem gravar',
-        message: 'Você escreveu e ainda não gravou. Se sair agora, este texto se perde.',
-        confirmLabel: 'Sair sem gravar',
-        cancelLabel: 'Ficar e gravar',
-      });
-      if (!ok) return;
-    }
+    if (notesDirty && !(await askLeave())) return;
     onBack();
   };
 
@@ -484,7 +495,7 @@ export default function TripDetails({
       </div>
 
       {draft && (
-        <DialogPortal>
+        <DialogPortal onClose={() => setDraft(null)}>
         <div className="confirm-overlay" onClick={() => setDraft(null)}>
           <form
             className="confirm-dialog confirm-dialog--wide"

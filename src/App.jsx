@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Ban, Bus, CalendarDays, CalendarPlus, Download, Pencil, RotateCcw, Trash2 } from 'lucide-react';
 import AppShell from './components/AppShell';
 import CreateWeekDialog from './components/CreateWeekDialog';
@@ -18,6 +18,7 @@ import { useLayout } from './context/LayoutContext';
 import { useFitPageSize } from './hooks/useFitPageSize';
 import { usePagedItems } from './hooks/usePagedItems';
 import { api } from './lib/api';
+import { navigate, navigateTo, setNavBack, startNav } from './lib/backNav';
 import { clearAuth, getStoredAuth } from './lib/auth';
 import { displayPlace, formatTripDate, formatWeekdayShort, isUpcomingTrip, weekdayFromISO } from './lib/format';
 import { isEmptyNotes, notesPreview } from './lib/richText';
@@ -82,6 +83,12 @@ function App() {
   const [tripsArea, setTripsArea] = useState(null);
   const tripPageSize = useFitPageSize(tripsArea);
   const cancelledPeriod = period === 'cancelled';
+  // para o voltar do celular: a lista e a viagem abertas agora, e a pergunta de anotação sem gravar
+  const tripsRef = useRef(trips);
+  tripsRef.current = trips;
+  const openTripRef = useRef(null);
+  openTripRef.current = selectedTrip;
+  const leaveGuard = useRef(null);
 
   const leaveSession = () => {
     clearAuth();
@@ -89,6 +96,7 @@ function App() {
     setTrips([]);
     setSelectedTrip(null);
     setScreen('trips');
+    startNav({ screen: 'trips', tripId: null });
   };
 
   const fetchTrips = async ({ silent = false } = {}) => {
@@ -135,7 +143,33 @@ function App() {
     setSelectedTrip(null);
     setHighlightPersonId(null);
     fetchTrips({ silent: true });
+    navigateTo({ screen: 'trips', tripId: null });
   };
+
+  /** Mostra a tela de um passo do histórico (quando a pessoa aperta voltar). */
+  const showStep = (step) => {
+    const next = step.screen || 'trips';
+    const leavingTrip = Boolean(openTripRef.current);
+    const trip = step.tripId ? tripsRef.current.find((item) => item.id === step.tripId) || null : null;
+    setScreen(next);
+    setSelectedTrip(trip);
+    if (!trip) setHighlightPersonId(null);
+    if (next === 'trips' && leavingTrip && !trip) fetchTrips({ silent: true });
+  };
+
+  useEffect(() => {
+    startNav({ screen: 'trips', tripId: null });
+    setNavBack(async (step) => {
+      const open = openTripRef.current;
+      if (open && step.tripId !== open.id && leaveGuard.current) {
+        // anotação sem gravar: fica na viagem enquanto pergunta
+        navigate({ screen: 'trips', tripId: open.id });
+        if (!(await leaveGuard.current())) return;
+        navigateTo({ screen: step.screen, tripId: step.tripId ?? null });
+      }
+      showStep(step);
+    });
+  }, []);
 
   useEffect(() => {
     if (!session?.token) {
@@ -215,6 +249,7 @@ function App() {
 
   const handleNavigate = (next) => {
     const leavingTrip = Boolean(selectedTrip);
+    if (next !== screen || leavingTrip) navigate({ screen: next, tripId: null });
     setSelectedTrip(null);
     setHighlightPersonId(null);
     setScreen(next);
@@ -225,6 +260,7 @@ function App() {
   const openPersonTrip = async (tripId, personId) => {
     setHighlightPersonId(personId);
     setScreen('trips');
+    navigate({ screen: 'trips', tripId });
     const known = trips.find((item) => item.id === tripId);
     if (known) {
       setSelectedTrip(known);
@@ -247,7 +283,10 @@ function App() {
     setTrips((current) => [...current, ...created].sort((a, b) => a.trip_date.localeCompare(b.trip_date)));
   };
 
-  const openTrip = (trip) => setSelectedTrip(trip);
+  const openTrip = (trip) => {
+    setSelectedTrip(trip);
+    navigate({ screen: 'trips', tripId: trip.id });
+  };
 
   const startEdit = (event, trip) => {
     event.stopPropagation();
@@ -387,6 +426,7 @@ function App() {
           highlightPersonId={highlightPersonId}
           alert={error}
           onBack={closeTrip}
+          leaveGuard={leaveGuard}
           onPassengersChange={syncTripCounts}
           onCancelTrip={cancelTrip}
           onRestoreTrip={restoreTrip}

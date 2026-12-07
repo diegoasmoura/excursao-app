@@ -14,7 +14,7 @@ Acesso: [https://excursao.questlyforms.com.br](https://excursao.questlyforms.com
 
 PWA: no iPhone, Compartilhar → Adicionar à Tela de Início. No Android, Instalar app (HTTPS do domínio público deixa instalar). No NAS o app sobe com Docker; os dados ficam em `data/database.sqlite` e não vão para o Git.
 
-Versão: o número em `package.json` sobe **em todo commit**. No computador a tela mostra `V1.8.2` (hoje). No celular não aparece. Correção = último número; função nova = do meio; mudança grande = o primeiro.
+Versão: o número em `package.json` sobe **em todo commit**. No computador a tela mostra `V1.8.3` (hoje). No celular não aparece. Correção = último número; função nova = do meio; mudança grande = o primeiro.
 
 O quadro ao lado da barra muda de cor por tela: Viagens (azul-cinza), Pessoas (areia), Referências (azul-claro), detalhe (sálvia), Ajustes (lavanda).
 
@@ -118,6 +118,8 @@ Tudo abre no centro, com fundo escuro. No celular o fundo fica **desfocado**.
 | Excluir / tirar / cancelar viagem / voltar viagem / anotações sem gravar / Ajustes | Texto + ações |
 
 Cancelar, clique fora ou Esc fecha. O popup não passa da tela.
+
+O **voltar do celular** (e do navegador) fecha o popup aberto ou volta para a tela anterior, sem sair do app. Na viagem com anotação sem gravar, pergunta antes.
 
 ## Cores
 

@@ -74,7 +74,7 @@ export default function PdfColumnsDialog({ onClose, onConfirm }) {
   };
 
   return (
-    <DialogPortal>
+    <DialogPortal onClose={onClose}>
     <div className="confirm-overlay" onClick={onClose}>
       <form
         className="confirm-dialog"

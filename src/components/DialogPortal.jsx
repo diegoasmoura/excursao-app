@@ -1,5 +1,6 @@
 import { useEffect } from 'react';
 import { createPortal } from 'react-dom';
+import { useBackLayer } from '../lib/backNav';
 
 let lockCount = 0;
 let savedMainOverflow = '';
@@ -57,7 +58,9 @@ function unlockPageScroll() {
   document.removeEventListener('wheel', stopBackgroundScroll);
 }
 
-export default function DialogPortal({ children }) {
+// onClose: o voltar do celular fecha o popup em vez de sair da tela
+export default function DialogPortal({ children, onClose }) {
+  useBackLayer(onClose);
   useEffect(() => {
     lockPageScroll();
     return () => unlockPageScroll();

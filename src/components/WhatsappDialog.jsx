@@ -22,7 +22,7 @@ export default function WhatsappDialog({ initialPhone = '', onClose, onSaved }) 
   };
 
   return (
-    <DialogPortal>
+    <DialogPortal onClose={onClose}>
     <div className="confirm-overlay" onClick={onClose}>
       <form
         className="confirm-dialog confirm-dialog--settings"

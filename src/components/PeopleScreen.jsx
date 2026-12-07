@@ -343,7 +343,7 @@ export default function PeopleScreen({ onOpenTrip }) {
       </div>
 
       {history && (
-        <DialogPortal>
+        <DialogPortal onClose={() => setHistory(null)}>
         <div className="confirm-overlay" onClick={() => setHistory(null)}>
           <div className="confirm-dialog confirm-dialog--wide" onClick={(event) => event.stopPropagation()}>
             <h2>Viagens de {history.name}</h2>
@@ -398,7 +398,7 @@ export default function PeopleScreen({ onOpenTrip }) {
       )}
 
       {form && (
-        <DialogPortal>
+        <DialogPortal onClose={() => setForm(null)}>
         <div className="confirm-overlay" onClick={() => setForm(null)}>
           <form
             className="confirm-dialog confirm-dialog--wide"

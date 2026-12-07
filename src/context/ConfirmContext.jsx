@@ -42,7 +42,7 @@ export function ConfirmProvider({ children }) {
     <ConfirmContext.Provider value={confirm}>
       {children}
       {dialog && (
-        <DialogPortal>
+        <DialogPortal onClose={() => close(false)}>
         <div className="confirm-overlay" onClick={() => close(false)}>
           <div
             className="confirm-dialog"

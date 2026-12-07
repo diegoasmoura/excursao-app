@@ -250,7 +250,7 @@ export default function ReferencesScreen() {
       </div>
 
       {names && (
-        <DialogPortal>
+        <DialogPortal onClose={() => setNames(null)}>
           <div className="confirm-overlay" onClick={() => setNames(null)}>
             <div className="confirm-dialog confirm-dialog--wide" onClick={(event) => event.stopPropagation()}>
               <h2>{names.label}</h2>
@@ -282,7 +282,7 @@ export default function ReferencesScreen() {
       )}
 
       {rename && (
-        <DialogPortal>
+        <DialogPortal onClose={() => setRename(null)}>
           <div className="confirm-overlay" onClick={() => !saving && setRename(null)}>
             <form
               className="confirm-dialog"

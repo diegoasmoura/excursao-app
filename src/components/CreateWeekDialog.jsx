@@ -72,7 +72,7 @@ export default function CreateWeekDialog({ trip, onClose, onCreated, onUpdated }
   };
 
   return (
-    <DialogPortal>
+    <DialogPortal onClose={onClose}>
     <div className="confirm-overlay" onClick={onClose}>
       <form
         className="confirm-dialog confirm-dialog--wide"
