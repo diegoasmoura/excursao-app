@@ -115,7 +115,7 @@ function GroupDialog({ group, passengers, groups, saving, error, onClose, onSave
             <strong>{error}</strong>
           </div>
         )}
-        <div className="confirm-dialog__actions merge-actions">
+        <div className="confirm-dialog__actions">
           <button type="button" className="btn btn-secondary" onClick={onClose} disabled={saving}>
             Cancelar
           </button>

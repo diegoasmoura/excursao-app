@@ -2020,19 +2020,23 @@ html[data-layout='mobile'] .confirm-dialog--wide {
   width: min(400px, 100%);
   max-height: calc(100svh - 32px);
   margin: auto;
-  padding: 20px 16px 16px;
+  --dialog-x: 16px;
+  --dialog-top: 18px;
+  --dialog-bottom: 14px;
 }
 
 html[data-layout='mobile'] .confirm-dialog h2 {
   font-size: 20px;
 }
 
+/* Lado a lado para ocupar pouca altura. Se não couber, o principal fica em cima. */
 html[data-layout='mobile'] .confirm-dialog__actions {
-  flex-direction: column-reverse;
+  flex-wrap: wrap-reverse;
 }
 
 html[data-layout='mobile'] .confirm-dialog__actions .btn {
-  width: 100%;
+  flex: 1 1 auto;
+  min-height: 48px;
 }
 
 html[data-layout='mobile'] .confirm-dialog--settings {
@@ -2309,7 +2313,12 @@ html[data-layout='mobile'] .people-pick {
   max-height: calc(100dvh - 24px);
   overflow-y: auto;
   -webkit-overflow-scrolling: touch;
-  padding: 24px;
+  /* Sem folga em cima e embaixo: ela fica no título e nos botões, que são fixos.
+     Aqui, o conteúdo apareceria por trás deles ao rolar. */
+  --dialog-x: 24px;
+  --dialog-top: 24px;
+  --dialog-bottom: 24px;
+  padding: 0 var(--dialog-x);
   background: #fff;
   border: 1px solid var(--color-border);
 }
@@ -2437,8 +2446,9 @@ html[data-layout='mobile'] .people-pick {
   position: sticky;
   top: 0;
   z-index: 2;
-  margin-bottom: 10px;
-  padding-bottom: 4px;
+  margin: 0 calc(-1 * var(--dialog-x)) 14px;
+  padding: var(--dialog-top) var(--dialog-x) 12px;
+  border-bottom: 1px solid var(--color-border);
   background: #fff;
   font-size: 22px;
 }
@@ -2463,8 +2473,9 @@ html[data-layout='mobile'] .people-pick {
   justify-content: flex-end;
   flex-wrap: wrap;
   gap: 10px;
-  margin-top: 20px;
-  padding-top: 12px;
+  margin: 20px calc(-1 * var(--dialog-x)) 0;
+  padding: 12px var(--dialog-x) var(--dialog-bottom);
+  border-top: 1px solid var(--color-border);
   background: #fff;
 }
 
@@ -2840,9 +2851,12 @@ html[data-layout='mobile'] .merge-cards {
   grid-template-columns: 1fr;
 }
 
-/* Duas barras de botões no mesmo popup: presas embaixo, uma cobriria a outra. */
+/* Duas barras de botões no mesmo popup: só a última fica presa embaixo. */
 html[data-layout] .confirm-dialog .merge-actions {
   position: static;
+  margin-inline: 0;
+  padding: 0;
+  border-top: 0;
 }
 
 /*
@@ -3032,7 +3046,9 @@ html[data-layout='mobile'] .trips-table {
   gap: 8px;
   max-height: 300px;
   margin: 10px 0 16px;
+  padding: 8px;
   overflow-y: auto;
+  border: 1px solid var(--color-border);
 }
 
 .group-people small {

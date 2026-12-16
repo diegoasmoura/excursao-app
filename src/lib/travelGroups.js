@@ -8,6 +8,7 @@ export const SEAT_TAGS = [
   { id: 'motorista', label: 'Lado do motorista', set: 'side' },
   { id: 'contrario', label: 'Lado contrário do motorista', set: 'side' },
   { id: 'janela', label: 'Janela', set: 'window' },
+  { id: 'banheiro', label: 'Próximo ao banheiro', set: 'toilet' },
 ];
 
 export function toggleTag(tags, id) {

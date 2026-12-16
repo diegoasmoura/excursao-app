@@ -7,7 +7,7 @@
 const { v4: uuidv4 } = require('uuid');
 const { docKey, fail } = require('./people-merge.cjs');
 
-const TAGS = new Set(['frente', 'fundo', 'motorista', 'contrario', 'janela']);
+const TAGS = new Set(['frente', 'fundo', 'motorista', 'contrario', 'janela', 'banheiro']);
 const NOTE_MAX = 120;
 
 async function setupGroupTables(q) {

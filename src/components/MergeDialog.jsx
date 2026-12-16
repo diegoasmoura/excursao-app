@@ -184,7 +184,7 @@ export default function MergeDialog({ onClose, onChanged }) {
             </ul>
           </details>
         )}
-        <div className="confirm-dialog__actions merge-actions">
+        <div className="confirm-dialog__actions">
           <button type="button" className="btn btn-secondary" onClick={onClose}>
             Fechar
           </button>
