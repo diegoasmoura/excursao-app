@@ -14,7 +14,7 @@ Acesso: [https://excursao.questlyforms.com.br](https://excursao.questlyforms.com
 
 PWA: no iPhone, Compartilhar → Adicionar à Tela de Início. No Android, Instalar app (HTTPS do domínio público deixa instalar). No NAS o app sobe com Docker; os dados ficam em `data/database.sqlite` e não vão para o Git.
 
-Versão: o número em `package.json` sobe **em todo commit**. No computador a tela mostra `V1.9.0` (hoje). No celular não aparece. Correção = último número; função nova = do meio; mudança grande = o primeiro.
+Versão: o número em `package.json` sobe **em todo commit**. No computador a tela mostra `V1.9.1` (hoje). No celular não aparece. Correção = último número; função nova = do meio; mudança grande = o primeiro.
 
 O quadro ao lado da barra muda de cor por tela: Viagens (azul-cinza), Pessoas (areia), Referências (azul-claro), detalhe (sálvia), Ajustes (lavanda).
 
@@ -30,7 +30,7 @@ O quadro ao lado da barra muda de cor por tela: Viagens (azul-cinza), Pessoas (a
 - Colunas: Data, **Dia** (Dom, Seg, Ter, Qua, Qui, Sex, Sáb), Origem, Destino, Lotação, Pagos, Baixar, Abrir, Alterar e **Cancelar**. Sem Pendentes. Sem R$.
 - Na aba Canceladas as duas últimas colunas viram **Voltar** e **Excluir de vez**.
 - Origem e Destino ficam justas no desktop. No celular os ícones de ação têm toque maior.
-- No celular em pé a grade usa nomes curtos (**Uber**, **Pira**) e a data sem o ano atual (`16/12`; outro ano aparece, `10/01/27`). Deitado, aparecem todas as colunas. A grade se ajusta sozinha ao virar a tela.
+- No celular em pé a grade usa nomes curtos (**Uber**, **Pira**) e a data sem o ano atual (`16/12`; outro ano aparece, `10/01/27`). A letra é grande e, de Data até **Lotação**, tudo aparece sem arrastar; Pagos e os botões ficam para o lado. Deitado, os nomes voltam por extenso. A grade se ajusta sozinha ao virar a tela.
 - A lista pagina: só as linhas que cabem. Clicar na linha abre os passageiros.
 - Quem tem anotação mostra um desenho de bloquinho ao lado da data.
 

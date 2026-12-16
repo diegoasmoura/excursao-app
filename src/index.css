@@ -2886,23 +2886,23 @@ html[data-layout] .confirm-dialog .merge-actions {
 
   html[data-layout] .trips-table th,
   html[data-layout] .trips-table td {
-    padding: 6px;
-  }
-
-  html[data-layout] .trips-table th:nth-child(n + 7) {
-    padding: 6px 1px;
-    font-size: 12px;
+    padding: 6px 8px;
   }
 
   html[data-layout] .trips-table td.trips-table__icon {
-    width: 44px;
+    width: 56px;
     min-width: 0;
-    padding: 4px 0;
+    padding: 4px;
   }
 
   html[data-layout] .trips-table .icon-action {
-    width: 44px;
+    width: 48px;
     height: 44px;
+  }
+
+  html[data-layout] .trips-table .icon-action svg {
+    width: 22px;
+    height: 22px;
   }
 
   html[data-layout] .trips-table .occupancy-meter {
@@ -2921,6 +2921,10 @@ html[data-layout] .confirm-dialog .merge-actions {
   }
 }
 
+/*
+ * Celular em pé: letra grande, e de Data até Lotação sem arrastar.
+ * Pagos e os botões ficam para o lado. Sobra folga para a data com ano (10/01/27).
+ */
 @container (max-width: 599px) {
   .trips-table .only-wide {
     display: none;
@@ -2930,36 +2934,42 @@ html[data-layout] .confirm-dialog .merge-actions {
     display: inline;
   }
 
+  html[data-layout] .trips-table .grid-table {
+    width: max-content;
+    min-width: 100%;
+  }
+
   html[data-layout] .trips-table th,
   html[data-layout] .trips-table td {
-    padding: 6px 3px;
+    padding: 8px 6px;
   }
 
   html[data-layout] .trips-table th {
-    font-size: 12px;
+    font-size: 16px;
   }
 
-  html[data-layout] .trips-table th:nth-child(n + 7) {
-    font-size: 11px;
+  html[data-layout] .trips-table td {
+    font-size: 18px;
   }
 
   html[data-layout] .trips-table td.trips-table__date {
-    padding-left: 8px;
-  }
-
-  html[data-layout] .trips-table td.trips-table__icon {
-    width: 40px;
-    padding: 4px 0;
-  }
-
-  html[data-layout] .trips-table .icon-action {
-    width: 40px;
+    padding-left: 9px;
   }
 
   html[data-layout] .trips-table .occupancy-meter__label {
-    font-size: 15px;
+    font-size: 18px;
     word-spacing: -2px;
   }
+
+  html[data-layout] .trips-table td.trips-table__icon {
+    padding: 4px;
+  }
+
+  html[data-layout] .trips-table th:nth-child(1) { width: 17cqw; }
+  html[data-layout] .trips-table th:nth-child(2) { width: 13cqw; }
+  html[data-layout] .trips-table th:nth-child(3) { width: 19cqw; }
+  html[data-layout] .trips-table th:nth-child(4) { width: 20cqw; }
+  html[data-layout] .trips-table th:nth-child(5) { width: 21cqw; }
 }
 
 /* No celular a grade usa parte da margem da tela. */

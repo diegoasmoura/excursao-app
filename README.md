@@ -43,7 +43,7 @@ docker compose ps
 
 Tem que aparecer **Up**. Conferir log: `docker compose logs --tail 20`.
 
-No computador, na tela de Entrar e no menu, ao lado de Administração, aparece a versão (`V1.9.0`). No celular não aparece. O número fica em `package.json`. **Cada commit sobe essa versão** (correção `1.9.1`, função nova `1.10.0`, mudança grande `2.0.0`). Se mudou depois do update no NAS, o app novo entrou.
+No computador, na tela de Entrar e no menu, ao lado de Administração, aparece a versão (`V1.9.1`). No celular não aparece. O número fica em `package.json`. **Cada commit sobe essa versão** (correção `1.9.2`, função nova `1.10.0`, mudança grande `2.0.0`). Se mudou depois do update no NAS, o app novo entrou.
 
 Importar a lista de pessoas (360 cadastros, sem duplicar documento ou nome+telefone). Só entra na lista geral; não senta em viagem. Depois do build:
 
@@ -96,7 +96,7 @@ Colunas: Data, **Dia** (Dom, Seg, Ter, Qua, Qui, Sex, Sáb), Origem, Destino, Lo
 
 No desktop, Origem e Destino ficam justas; os ícones de ação têm área maior no celular (dedo).
 
-No celular em pé a grade usa nomes curtos (**Uber**, **Pira**) e a data sem o ano atual (`16/12`; outro ano aparece, `10/01/27`). Deitado, aparecem todas as colunas. A grade se ajusta sozinha ao virar a tela.
+No celular em pé a grade usa nomes curtos (**Uber**, **Pira**) e a data sem o ano atual (`16/12`; outro ano aparece, `10/01/27`). A letra é grande e, de Data até **Lotação**, tudo aparece sem arrastar; Pagos e os botões ficam para o lado. Deitado, os nomes voltam por extenso. A grade se ajusta sozinha ao virar a tela.
 
 Alterar fica na lista. Na tela da viagem há **Voltar** (no celular, só a seta) na mesma linha da data e da rota. Clicar na linha abre os passageiros.
 
