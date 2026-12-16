@@ -30,6 +30,8 @@ export const api = {
   login: ({ username, password, remember }) =>
     request('/api/login', { method: 'POST', body: JSON.stringify({ username, password, remember }) }),
   logout: () => request('/api/logout', { method: 'POST', body: '{}' }),
+  changePassword: ({ current, next }) =>
+    request('/api/password', { method: 'PUT', body: JSON.stringify({ current, next }) }),
   me: () => request('/api/me'),
   getTrips: () => request('/api/trips'),
   createTrip: (trip) => request('/api/trips', { method: 'POST', body: JSON.stringify(trip) }),
@@ -44,6 +46,11 @@ export const api = {
   saveSchedule: (rules) =>
     request('/api/schedule', { method: 'PUT', body: JSON.stringify({ rules }) }),
   getPeople: () => request('/api/people'),
+  getDuplicates: () => request('/api/duplicates'),
+  mergePeople: ({ keepId, removeId }) =>
+    request('/api/duplicates/merge', { method: 'POST', body: JSON.stringify({ keep_id: keepId, remove_id: removeId }) }),
+  markDistinct: (ids) => request('/api/duplicates/distinct', { method: 'POST', body: JSON.stringify({ ids }) }),
+  undoMerge: (id) => request(`/api/duplicates/merges/${id}/undo`, { method: 'POST', body: '{}' }),
   getReferences: () => request('/api/references'),
   renameReference: ({ side, label, to }) =>
     request('/api/references', { method: 'PATCH', body: JSON.stringify({ side, label, to }) }),

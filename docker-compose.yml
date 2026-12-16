@@ -6,6 +6,8 @@ services:
     environment:
       PORT: 3005
       DB_PATH: /app/data/database.sqlite
+      # Só vale na primeira subida, com o banco vazio. Vazio = senha sorteada, sai no log.
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-}
     volumes:
       - ./data:/app/data
     restart: unless-stopped

@@ -17,6 +17,12 @@ export function foldText(value) {
     .toLowerCase();
 }
 
+/** Busca sem ligar para acento nem maiúscula: "jose" acha "José". */
+export function matchesSearch(values, query) {
+  const term = foldText(query);
+  return values.some((value) => foldText(value).includes(term));
+}
+
 export function placeKey(name) {
   if (!name) return 'other';
   const key = foldText(name);
@@ -28,6 +34,13 @@ export function displayPlace(name) {
   if (!name) return '—';
   const trimmed = name.trim();
   return PLACE_LABELS[placeKey(trimmed)] ?? trimmed;
+}
+
+const PLACE_SHORT = { uberlandia: 'Uber', pirapora: 'Pira' };
+
+/** Nome curto da cidade, para a grade apertada do celular. */
+export function shortPlace(name) {
+  return PLACE_SHORT[placeKey(name)] ?? displayPlace(name);
 }
 
 export const ROUTES = [
@@ -60,6 +73,15 @@ export function formatTripDate(dateStr) {
   const date = parseTripDate(dateStr);
   if (!date) return '—';
   return date.toLocaleDateString('pt-BR');
+}
+
+/** Data curta para o celular: 16/12, e com o ano só quando não é o ano atual (10/01/27). */
+export function formatTripDateShort(dateStr) {
+  const date = parseTripDate(dateStr);
+  if (!date) return '—';
+  const options = { day: '2-digit', month: '2-digit' };
+  if (date.getFullYear() !== new Date().getFullYear()) options.year = '2-digit';
+  return date.toLocaleDateString('pt-BR', options);
 }
 
 /** Data por extenso, mais fácil de ler (ex.: Quinta-feira, 25 de setembro de 2026). */

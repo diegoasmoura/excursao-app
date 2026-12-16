@@ -4,6 +4,7 @@ import AppShell from './components/AppShell';
 import CreateWeekDialog from './components/CreateWeekDialog';
 import LoginScreen from './components/LoginScreen';
 import PaginationBar from './components/PaginationBar';
+import PasswordDialog from './components/PasswordDialog';
 import PdfColumnsDialog from './components/PdfColumnsDialog';
 import PeopleScreen from './components/PeopleScreen';
 import ReferencesScreen from './components/ReferencesScreen';
@@ -20,7 +21,7 @@ import { usePagedItems } from './hooks/usePagedItems';
 import { api } from './lib/api';
 import { navigate, navigateTo, setNavBack, startNav } from './lib/backNav';
 import { clearAuth, getStoredAuth } from './lib/auth';
-import { displayPlace, formatTripDate, formatWeekdayShort, isUpcomingTrip, weekdayFromISO } from './lib/format';
+import { displayPlace, formatTripDate, formatTripDateShort, formatWeekdayShort, isUpcomingTrip, shortPlace, weekdayFromISO } from './lib/format';
 import { isEmptyNotes, notesPreview } from './lib/richText';
 import { downloadTripPdf, tripWhatsappUrl } from './lib/tripPdf';
 
@@ -79,6 +80,7 @@ function App() {
   const [highlightPersonId, setHighlightPersonId] = useState(null);
   const [whatsapp, setWhatsapp] = useState('');
   const [whatsappOpen, setWhatsappOpen] = useState(false);
+  const [passwordOpen, setPasswordOpen] = useState(false);
   const [pdfTrip, setPdfTrip] = useState(null);
   const [tripsArea, setTripsArea] = useState(null);
   const tripPageSize = useFitPageSize(tripsArea);
@@ -411,7 +413,7 @@ function App() {
   return (
     <AppShell
       view={screen}
-      settingsOpen={whatsappOpen}
+      settingsOpen={whatsappOpen || passwordOpen}
       onNavigate={handleNavigate}
       onOpenSettings={() => setWhatsappOpen(true)}
       onLogout={handleLogout}
@@ -562,12 +564,21 @@ function App() {
                               className="trips-table__date"
                               title={anotada ? `Tem anotações: ${notesPreview(trip.notes)}` : undefined}
                             >
-                              <span className="trips-table__date-text">{formatTripDate(trip.trip_date)}</span>
+                              <span className="trips-table__date-text">
+                                <span className="only-wide">{formatTripDate(trip.trip_date)}</span>
+                                <span className="only-narrow">{formatTripDateShort(trip.trip_date)}</span>
+                              </span>
                               {cancelledPeriod && <span className="chip-cancelled">Cancelada</span>}
                             </td>
                             <td className="trips-table__weekday">{formatWeekdayShort(trip.trip_date)}</td>
-                            <td className={placeCellClass(trip.origin)}>{displayPlace(trip.origin)}</td>
-                            <td className={placeCellClass(trip.destination)}>{displayPlace(trip.destination)}</td>
+                            <td className={placeCellClass(trip.origin)} title={displayPlace(trip.origin)}>
+                              <span className="only-wide">{displayPlace(trip.origin)}</span>
+                              <span className="only-narrow">{shortPlace(trip.origin)}</span>
+                            </td>
+                            <td className={placeCellClass(trip.destination)} title={displayPlace(trip.destination)}>
+                              <span className="only-wide">{displayPlace(trip.destination)}</span>
+                              <span className="only-narrow">{shortPlace(trip.destination)}</span>
+                            </td>
                             <td>
                               <OccupancyMeter count={passengerCount} capacity={trip.capacity} />
                             </td>
@@ -645,8 +656,13 @@ function App() {
             setWhatsapp(phone);
             setWhatsappOpen(false);
           }}
+          onChangePassword={() => {
+            setWhatsappOpen(false);
+            setPasswordOpen(true);
+          }}
         />
       )}
+      {passwordOpen && <PasswordDialog onClose={() => setPasswordOpen(false)} />}
       {editingTrip && (
         <CreateWeekDialog
           trip={editingTrip}

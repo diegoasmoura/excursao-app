@@ -1,15 +1,16 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Pencil, Trash2, UserPlus, Users } from 'lucide-react';
+import { Combine, Pencil, Trash2, UserPlus, Users } from 'lucide-react';
 import { useConfirm } from '../context/ConfirmContext';
 import { useFitPageSize } from '../hooks/useFitPageSize';
 import { usePagedItems } from '../hooks/usePagedItems';
 import { api } from '../lib/api';
-import { formatTripDate, routeLabel } from '../lib/format';
+import { formatTripDate, matchesSearch, routeLabel } from '../lib/format';
 import { formatPassengerPhone, inferDocType } from '../lib/passengerDisplay';
 import { findDuplicates } from '../lib/peopleDuplicates';
 import DocumentCell from './DocumentCell';
 import PaginationBar from './PaginationBar';
 import DialogPortal from './DialogPortal';
+import MergeDialog from './MergeDialog';
 import PersonForm, { emptyPersonForm } from './PersonForm';
 import SortableTh, { compareNumber, compareText, nextSort } from './SortableTh';
 
@@ -24,6 +25,7 @@ export default function PeopleScreen({ onOpenTrip }) {
   const [sort, setSort] = useState({ key: 'name', dir: 'asc' });
   const [history, setHistory] = useState(null);
   const [onlyDuplicates, setOnlyDuplicates] = useState(false);
+  const [merging, setMerging] = useState(false);
   const [listArea, setListArea] = useState(null);
   const pageSize = useFitPageSize(listArea);
 
@@ -48,10 +50,10 @@ export default function PeopleScreen({ onOpenTrip }) {
   }, []);
 
   const filtered = useMemo(() => {
-    const term = query.trim().toLowerCase();
+    const term = query.trim();
     let list = term
       ? people.filter((person) =>
-          [person.name, person.phone, person.rg, person.reference_point, person.reference_point_back].some((value) => (value || '').toLowerCase().includes(term)),
+          matchesSearch([person.name, person.phone, person.rg, person.reference_point, person.reference_point_back], term),
         )
       : [...people];
     if (onlyDuplicates) list = list.filter((person) => duplicates.color.has(person.id));
@@ -110,6 +112,7 @@ export default function PeopleScreen({ onOpenTrip }) {
       doc_type: form.doc_type,
       reference_point: form.reference_point,
       reference_point_back: form.reference_point_back,
+      distinct_from: form.distinctFrom ?? [],
     };
     const { data, error: saveError } = form.id
       ? await api.updatePerson(form.id, payload)
@@ -157,14 +160,20 @@ export default function PeopleScreen({ onOpenTrip }) {
           </h1>
           <p>Cadastro geral. Quem entrar numa viagem também fica nesta lista.</p>
         </div>
-        <button
-          type="button"
-          className="btn btn-primary"
-          onClick={() => setForm({ ...emptyPersonForm })}
-        >
-          <UserPlus size={18} color="#fff" aria-hidden />
-          Nova pessoa
-        </button>
+        <div className="page-header__actions">
+          <button type="button" className="btn btn-secondary" onClick={() => setMerging(true)}>
+            <Combine size={18} aria-hidden />
+            Juntar repetidos
+          </button>
+          <button
+            type="button"
+            className="btn btn-primary"
+            onClick={() => setForm({ ...emptyPersonForm })}
+          >
+            <UserPlus size={18} color="#fff" aria-hidden />
+            Nova pessoa
+          </button>
+        </div>
       </div>
 
       {error && (
@@ -396,6 +405,8 @@ export default function PeopleScreen({ onOpenTrip }) {
         </div>
         </DialogPortal>
       )}
+
+      {merging && <MergeDialog onClose={() => setMerging(false)} onChanged={load} />}
 
       {form && (
         <DialogPortal onClose={() => setForm(null)}>

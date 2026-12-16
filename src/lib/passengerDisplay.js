@@ -49,6 +49,22 @@ export function maskDocument(value, docType) {
   return (value || '').slice(0, 40);
 }
 
+/** Documento só com letras e números, para comparar. Vazio quando é curto demais ou um número só repetido. */
+export function documentKey(value) {
+  const key = String(value || '').toLowerCase().replace(/[^0-9a-z]/g, '');
+  return key.length < 6 || /^(.)\1*$/.test(key) ? '' : key;
+}
+
+export function isValidCpf(value) {
+  const digits = digitsOnly(value);
+  if (digits.length !== 11 || /^(\d)\1*$/.test(digits)) return false;
+  return [9, 10].every((size) => {
+    let sum = 0;
+    for (let i = 0; i < size; i += 1) sum += Number(digits[i]) * (size + 1 - i);
+    return ((sum * 10) % 11) % 10 === Number(digits[size]);
+  });
+}
+
 export function documentPlaceholder(docType) {
   if (docType === 'CPF') return '000.000.000-00';
   if (docType === 'RG') return '00.000.000-0';

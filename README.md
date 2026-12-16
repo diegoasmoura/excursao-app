@@ -7,7 +7,7 @@ Painel para o pai controlar as viagens de ônibus. Texto grande, tabelas de grad
 - Na internet (túnel Cloudflare `dihan-nas`): [https://excursao.questlyforms.com.br](https://excursao.questlyforms.com.br)
 - Na rede da casa: `http://IP-DO-NAS:3005` (hoje o NAS usa `192.168.0.2:3005`)
 
-Login: **Gomoura** / **Gomoura#**. Dá para ver a senha ao digitar. **Lembrar neste computador** mantém logado até **Sair**. Sem isso, fecha o navegador e precisa entrar de novo. Na primeira subida do banco, o Gomoura é criado sozinho.
+Usuário: **Gomoura**. A senha não fica escrita aqui: troque em **Ajustes → Trocar a senha do app** (mínimo 8 caracteres; os outros aparelhos precisam entrar de novo). Depois de 5 senhas erradas seguidas, o app pede para esperar até 15 minutos. Dá para ver a senha ao digitar. **Lembrar neste computador** mantém logado até **Sair**. Sem isso, fecha o navegador e precisa entrar de novo. Na primeira subida do banco o usuário é criado sozinho, com a senha de `ADMIN_PASSWORD` (arquivo `.env`) ou uma sorteada que aparece no log.
 
 ## Como rodar no Mac
 
@@ -43,7 +43,7 @@ docker compose ps
 
 Tem que aparecer **Up**. Conferir log: `docker compose logs --tail 20`.
 
-No computador, na tela de Entrar e no menu, ao lado de Administração, aparece a versão (`V1.8.3`). No celular não aparece. O número fica em `package.json`. **Cada commit sobe essa versão** (correção `1.8.4`, função nova `1.9.0`, mudança grande `2.0.0`). Se mudou depois do update no NAS, o app novo entrou.
+No computador, na tela de Entrar e no menu, ao lado de Administração, aparece a versão (`V1.9.0`). No celular não aparece. O número fica em `package.json`. **Cada commit sobe essa versão** (correção `1.9.1`, função nova `1.10.0`, mudança grande `2.0.0`). Se mudou depois do update no NAS, o app novo entrou.
 
 Importar a lista de pessoas (360 cadastros, sem duplicar documento ou nome+telefone). Só entra na lista geral; não senta em viagem. Depois do build:
 
@@ -96,6 +96,8 @@ Colunas: Data, **Dia** (Dom, Seg, Ter, Qua, Qui, Sex, Sáb), Origem, Destino, Lo
 
 No desktop, Origem e Destino ficam justas; os ícones de ação têm área maior no celular (dedo).
 
+No celular em pé a grade usa nomes curtos (**Uber**, **Pira**) e a data sem o ano atual (`16/12`; outro ano aparece, `10/01/27`). Deitado, aparecem todas as colunas. A grade se ajusta sozinha ao virar a tela.
+
 Alterar fica na lista. Na tela da viagem há **Voltar** (no celular, só a seta) na mesma linha da data e da rota. Clicar na linha abre os passageiros.
 
 Quem tem anotação mostra um bloquinho ao lado da data. Linha cancelada fica cinza, com a data riscada e o selo **Cancelada**.
@@ -126,7 +128,22 @@ Duplicata aqui é **mesmo nome**, ignorando acento, maiúscula e espaços sobran
 
 Cada grupo ganha **uma cor pastel** na linha (6 cores, que se repetem se houver mais grupos) e um selo **N×** antes do nome dizendo quantos cadastros existem com ele. O título da tela mostra **M repetidas** e o botão **Só nomes repetidos** filtra.
 
-Só **avisa**: o app não junta, não escolhe e não apaga nada sozinho. Documento igual com nome diferente não é marcado — o critério escolhido foi o nome.
+As cores só **avisam**, e só pelo nome.
+
+#### Juntar repetidos
+
+- Botão **Juntar repetidos** em Pessoas. Mostra, de dois em dois, cadastros com o **mesmo documento** ou o **mesmo nome**. Primeiro quem está duas vezes na mesma viagem.
+- O app **não junta nada sozinho**. O pai escolhe **Juntar**, **Não é a mesma pessoa** (o par não volta) ou **Pular**. Parentes com o CPF de outro são comuns.
+- Já vem marcado para ficar quem tem mais viagens; dá para trocar.
+- Ao juntar, as viagens passam para quem fica e os campos vazios são completados com os do outro. O nome é o de quem fica.
+- Os dois na mesma viagem viram **um lugar só**: **Pago** se um dos dois estava pago, e **vai** se um dos dois vai.
+- **Desfazer** separa de novo, nas 20 últimas junções. Se a vaga já foi ocupada, avisa e não desfaz.
+
+#### Documento já cadastrado
+
+- Ao digitar um documento que já existe, o formulário mostra de quem é. Para salvar, escolha **Usar este cadastro** ou **É outra pessoa**.
+- Ao editar, só avisa se o número mudou.
+- CPF inválido mostra um aviso, mas deixa salvar.
 
 ### Pessoa (cadastro geral)
 
@@ -216,7 +233,7 @@ Cancelar, clique fora ou Esc fecha.
 - Não apaga nada ao **cancelar viagem**: só muda o estado e a aba. **Voltar** desfaz.
 - Não tira a pessoa da viagem ao marcar **não vai**: só marca, e a vaga fica livre.
 - Anotações são de cada viagem. Não aparecem em outra tela nem no PDF.
-- Nome repetido só **avisa**, com cor e selo. Não junta nem apaga cadastro sozinho.
+- Cadastro repetido só **avisa**. Só junta quando o pai toca em **Juntar**, e dá para desfazer.
 - Ajustes só grava o WhatsApp da lista. O botão de cada passageiro usa o telefone do cadastro.
 - Não cria ida e volta no mesmo clique. Não gera a semana na tela.
 

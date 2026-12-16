@@ -4,6 +4,7 @@ import { useConfirm } from '../context/ConfirmContext';
 import { useFitPageSize } from '../hooks/useFitPageSize';
 import { usePagedItems } from '../hooks/usePagedItems';
 import { api } from '../lib/api';
+import { matchesSearch } from '../lib/format';
 import DialogPortal from './DialogPortal';
 import PaginationBar from './PaginationBar';
 import SortableTh, { compareNumber, compareText, nextSort } from './SortableTh';
@@ -69,12 +70,10 @@ export default function ReferencesScreen() {
   }, [groups]);
 
   const filtered = useMemo(() => {
-    const term = query.trim().toLowerCase();
+    const term = query.trim();
     const list = term
       ? rows.filter((item) =>
-          [item.label, item.side.short, item.side.title, ...item.names].some((value) =>
-            (value || '').toLowerCase().includes(term),
-          ),
+          matchesSearch([item.label, item.side.short, item.side.title, ...item.names], term),
         )
       : [...rows];
     return list.sort((a, b) => {

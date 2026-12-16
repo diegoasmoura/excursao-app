@@ -2711,3 +2711,267 @@ html[data-layout='mobile'] .pager__btn {
   flex: 1;
   min-width: 0;
 }
+
+/* Documento já cadastrado e CPF inválido, no formulário da pessoa */
+.confirm-dialog .person-form__doc-note {
+  margin: -4px 0 14px;
+  color: var(--color-pending);
+}
+
+.person-form__same-doc {
+  display: grid;
+  gap: 10px;
+  margin-bottom: 16px;
+  padding: 12px;
+  border: 1px solid var(--color-orange);
+  background: #FFFBEB;
+}
+
+.person-form__same-doc.is-required {
+  outline: 3px solid var(--color-orange);
+}
+
+.confirm-dialog .person-form__same-doc p {
+  margin: 0;
+}
+
+.person-form__same-doc-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.person-form__same-doc-row > span {
+  display: grid;
+}
+
+/* Juntar repetidos */
+.merge-cards {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.merge-card {
+  display: block;
+  padding: 14px;
+  border: 2px solid var(--color-border);
+  cursor: pointer;
+}
+
+.merge-card.is-keep {
+  border-color: var(--color-primary);
+  background: var(--color-bg);
+}
+
+.merge-card__choice {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 32px;
+  font-weight: 600;
+  color: var(--color-gray-dark);
+}
+
+.merge-card__choice input {
+  width: 20px;
+  height: 20px;
+}
+
+.merge-card__name {
+  display: block;
+  margin: 6px 0 10px;
+  font-size: 18px;
+  overflow-wrap: anywhere;
+}
+
+.merge-card dl {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 4px 12px;
+  margin: 0;
+}
+
+.merge-card dt {
+  color: var(--color-gray-dark);
+}
+
+.merge-card dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.merge-card__trip {
+  display: block;
+}
+
+.merge-done,
+.merge-history li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.merge-history {
+  margin-top: 16px;
+}
+
+.merge-history summary {
+  min-height: 32px;
+  cursor: pointer;
+}
+
+.merge-history ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.merge-history li {
+  padding: 8px 0;
+  border-top: 1px solid var(--color-border);
+}
+
+html[data-layout='mobile'] .merge-cards {
+  grid-template-columns: 1fr;
+}
+
+/* Duas barras de botões no mesmo popup: presas embaixo, uma cobriria a outra. */
+html[data-layout] .confirm-dialog .merge-actions {
+  position: static;
+}
+
+/*
+ * Grade de Viagens: ajusta pela largura que ela tem, não pela do aparelho.
+ * 840px ou mais: tudo por extenso. Menos: apertada. Menos de 600px: nomes curtos.
+ */
+.trips-table {
+  container-type: inline-size;
+}
+
+.only-narrow {
+  display: none;
+}
+
+@container (max-width: 959px) {
+  .trips-table--cancelled .grid-table {
+    min-width: 0;
+  }
+
+  .trips-table--cancelled .col-date {
+    width: 104px;
+  }
+
+  /* Na aba Canceladas todas são: a linha já está cinza e riscada. */
+  .trips-table .chip-cancelled {
+    display: none;
+  }
+}
+
+@container (max-width: 839px) {
+  html[data-layout] .trips-table .grid-table {
+    width: 100%;
+    min-width: 0;
+    table-layout: auto;
+  }
+
+  html[data-layout] .trips-table col[class] {
+    width: auto;
+    min-width: 0;
+  }
+
+  html[data-layout] .trips-table th,
+  html[data-layout] .trips-table td {
+    padding: 6px;
+  }
+
+  html[data-layout] .trips-table th:nth-child(n + 7) {
+    padding: 6px 1px;
+    font-size: 12px;
+  }
+
+  html[data-layout] .trips-table td.trips-table__icon {
+    width: 44px;
+    min-width: 0;
+    padding: 4px 0;
+  }
+
+  html[data-layout] .trips-table .icon-action {
+    width: 44px;
+    height: 44px;
+  }
+
+  html[data-layout] .trips-table .occupancy-meter {
+    min-width: 0;
+  }
+
+  /* A seta só ocupa lugar na coluna que está ordenando. */
+  html[data-layout] .trips-table .grid-table__sort {
+    display: none;
+  }
+
+  html[data-layout] .trips-table .grid-table__sort.is-on {
+    display: inline;
+    margin-left: 2px;
+    font-size: 10px;
+  }
+}
+
+@container (max-width: 599px) {
+  .trips-table .only-wide {
+    display: none;
+  }
+
+  .trips-table .only-narrow {
+    display: inline;
+  }
+
+  html[data-layout] .trips-table th,
+  html[data-layout] .trips-table td {
+    padding: 6px 3px;
+  }
+
+  html[data-layout] .trips-table th {
+    font-size: 12px;
+  }
+
+  html[data-layout] .trips-table th:nth-child(n + 7) {
+    font-size: 11px;
+  }
+
+  html[data-layout] .trips-table td.trips-table__date {
+    padding-left: 8px;
+  }
+
+  html[data-layout] .trips-table td.trips-table__icon {
+    width: 40px;
+    padding: 4px 0;
+  }
+
+  html[data-layout] .trips-table .icon-action {
+    width: 40px;
+  }
+
+  html[data-layout] .trips-table .occupancy-meter__label {
+    font-size: 15px;
+    word-spacing: -2px;
+  }
+}
+
+/* No celular a grade usa parte da margem da tela. */
+html[data-layout='mobile'] .trips-table {
+  max-width: none;
+  margin-inline: -10px;
+}
+
+/* Celular deitado: sobra pouca altura, então os textos de ajuda saem. */
+@media (max-height: 500px) and (orientation: landscape) {
+  .main-content--trips .page-header p,
+  .main-content--trips .page-hint {
+    display: none;
+  }
+}

@@ -7,6 +7,9 @@ const cors = require('cors');
 const sqlite3 = require('sqlite3').verbose();
 const { v4: uuidv4 } = require('uuid');
 const path = require('path');
+const {
+  forgetPerson, listDuplicates, listMerges, markDistinct, mergePeople, setupMergeTables, transaction, undoMerge,
+} = require('./people-merge.cjs');
 
 const scrypt = promisify(crypto.scrypt);
 
@@ -16,6 +19,7 @@ app.use(express.json());
 
 const dbPath = process.env.DB_PATH || path.join(__dirname, 'database.sqlite');
 const db = new sqlite3.Database(dbPath);
+db.configure('busyTimeout', 5000); // espera a junção de cadastros, que usa outra conexão
 
 function run(sql, params = []) {
   return new Promise((resolve, reject) => {
@@ -37,6 +41,8 @@ function get(sql, params = []) {
     db.get(sql, params, (err, row) => (err ? reject(err) : resolve(row)));
   });
 }
+
+const query = { run, all, get };
 
 function trimText(value) {
   return String(value || '')
@@ -168,6 +174,41 @@ async function verifyPassword(password, stored) {
   return crypto.timingSafeEqual(derived, expected);
 }
 
+const PASSWORD_MIN = 8;
+const LOGIN_MAX_FAILS = 5;
+const LOGIN_WINDOW_MS = 15 * 60 * 1000;
+const loginAttempts = new Map(); // endereço -> { count, resetAt }
+
+/** Pelo túnel todo mundo chega com o mesmo IP; o Cloudflare manda o verdadeiro neste cabeçalho. */
+function clientAddress(req) {
+  return String(req.headers['cf-connecting-ip'] || req.socket.remoteAddress || '');
+}
+
+/**
+ * Conta a tentativa antes de conferir a senha, para pedidos em paralelo não furarem o limite.
+ * Devolve quantos segundos falta esperar, ou 0 se pode tentar.
+ */
+function takeLoginAttempt(address) {
+  const now = Date.now();
+  for (const [key, entry] of loginAttempts) {
+    if (entry.resetAt <= now) loginAttempts.delete(key);
+  }
+  const entry = loginAttempts.get(address) || { count: 0, resetAt: now + LOGIN_WINDOW_MS };
+  if (entry.count >= LOGIN_MAX_FAILS) return Math.ceil((entry.resetAt - now) / 1000);
+  entry.count += 1;
+  loginAttempts.set(address, entry);
+  return 0;
+}
+
+// Conferir a vaga e sentar a pessoa são passos separados no banco.
+// A fila faz um pedido por vez, para dois toques juntos não passarem da lotação.
+let seatQueue = Promise.resolve();
+function withSeatLock(task) {
+  const result = seatQueue.then(task);
+  seatQueue = result.catch(() => {});
+  return result;
+}
+
 function readBearer(req) {
   const header = String(req.headers.authorization || '');
   const match = header.match(/^Bearer\s+(\S+)/i);
@@ -284,13 +325,21 @@ async function setupDatabase() {
     )
   `);
 
-  const admin = await get('SELECT id FROM users WHERE username = ? COLLATE NOCASE', ['Gomoura']);
+  await setupMergeTables(query);
+
+  // Só no banco novo. A senha nunca fica no código: vem do ambiente ou é sorteada e sai no log.
+  const admin = await get('SELECT id FROM users LIMIT 1');
   if (!admin) {
+    const username = process.env.ADMIN_USER || 'Gomoura';
+    const password = process.env.ADMIN_PASSWORD || crypto.randomBytes(9).toString('base64url');
     await run('INSERT INTO users (id, username, password_hash) VALUES (?, ?, ?)', [
       uuidv4(),
-      'Gomoura',
-      await hashPassword('Gomoura#'),
+      username,
+      await hashPassword(password),
     ]);
+    if (!process.env.ADMIN_PASSWORD) {
+      console.log(`Primeiro acesso: usuário ${username}, senha ${password} (troque em Ajustes)`);
+    }
   }
 
   const columns = await all('PRAGMA table_info(passengers)');
@@ -470,11 +519,21 @@ app.post('/api/login', asyncRoute(async (req, res) => {
   const username = String(req.body?.username || '').trim();
   const password = String(req.body?.password || '');
   const remember = Boolean(req.body?.remember);
+  const address = clientAddress(req);
+  const wait = takeLoginAttempt(address);
+  if (wait > 0) {
+    res.set('Retry-After', String(wait));
+    const minutes = Math.ceil(wait / 60);
+    return res.status(429).json({
+      error: `Muitas tentativas. Espere ${minutes} ${minutes === 1 ? 'minuto' : 'minutos'} e tente de novo.`,
+    });
+  }
   const user = await get('SELECT * FROM users WHERE username = ? COLLATE NOCASE', [username]);
   const valid = user ? await verifyPassword(password, user.password_hash) : false;
   if (!valid) {
     return res.status(401).json({ error: 'Usuário ou senha inválidos.' });
   }
+  loginAttempts.delete(address);
 
   const token = crypto.randomBytes(32).toString('hex');
   await run('INSERT INTO sessions (token, user_id, expires_at) VALUES (?, ?, ?)', [
@@ -499,6 +558,25 @@ app.use('/api', (req, res, next) => {
   if (req.path === '/login') return next();
   return requireAuth(req, res, next);
 });
+
+app.put('/api/password', asyncRoute(async (req, res) => {
+  const current = String(req.body?.current || '');
+  const next = String(req.body?.next || '');
+  const user = await get('SELECT * FROM users WHERE id = ?', [req.user.id]);
+  // 400 e não 401: senha atual errada não derruba a sessão na tela.
+  if (!user || !(await verifyPassword(current, user.password_hash))) {
+    return res.status(400).json({ error: 'A senha atual não confere.' });
+  }
+  if (next.length < PASSWORD_MIN) {
+    return res.status(400).json({ error: `A senha nova precisa de pelo menos ${PASSWORD_MIN} caracteres.` });
+  }
+  if (next === current) {
+    return res.status(400).json({ error: 'A senha nova precisa ser diferente da atual.' });
+  }
+  await run('UPDATE users SET password_hash = ? WHERE id = ?', [await hashPassword(next), user.id]);
+  await run('DELETE FROM sessions WHERE user_id = ? AND token != ?', [user.id, readBearer(req)]);
+  res.json({ ok: true });
+}));
 
 app.get('/api/trips', asyncRoute(async (_req, res) => {
   const rows = await all(`
@@ -730,7 +808,7 @@ app.get('/api/people', asyncRoute(async (_req, res) => {
             ) AS rn
           FROM passengers p
           JOIN trips t ON t.id = p.trip_id
-          WHERE p.is_cancelled = 0
+          WHERE p.is_cancelled = 0 AND t.status != 'cancelled'
         ) ranked
         WHERE rn = 1
       ) s ON s.person_id = pe.id
@@ -786,6 +864,34 @@ app.post('/api/references/move', asyncRoute(async (req, res) => {
   res.json({ count: matches.length, conflicts, label });
 }));
 
+app.get('/api/duplicates', asyncRoute(async (_req, res) => {
+  res.json({ pairs: await listDuplicates(query, foldKey), merges: await listMerges(query) });
+}));
+
+app.post('/api/duplicates/distinct', asyncRoute(async (req, res) => {
+  const ids = Array.isArray(req.body?.ids) ? req.body.ids : [];
+  if (ids.length !== 2 || ids.some((id) => typeof id !== 'string' || !id)) {
+    return res.status(400).json({ error: 'Escolha dois cadastros.' });
+  }
+  await markDistinct(query, ids[0], [ids[1]]);
+  res.json({ ok: true });
+}));
+
+/** Juntar mexe nos lugares: entra na mesma fila de quem senta, e numa transação. */
+function mergeRoute(task) {
+  return asyncRoute((req, res) => withSeatLock(async () => {
+    try {
+      res.json(await transaction(dbPath, (q) => task(q, req)));
+    } catch (error) {
+      if (!error.status) throw error;
+      res.status(error.status).json({ error: error.message });
+    }
+  }));
+}
+
+app.post('/api/duplicates/merge', mergeRoute((q, req) => mergePeople(q, req.body?.keep_id, req.body?.remove_id)));
+app.post('/api/duplicates/merges/:id/undo', mergeRoute((q, req) => undoMerge(q, req.params.id)));
+
 app.get('/api/people/:id', asyncRoute(async (req, res) => {
   const person = await get('SELECT * FROM people WHERE id = ?', [req.params.id]);
   if (!person) return res.status(404).json({ error: 'Pessoa não encontrada.' });
@@ -819,6 +925,7 @@ app.post('/api/people', asyncRoute(async (req, res) => {
       trimText(req.body.reference_point_back),
     ],
   );
+  await markDistinct(query, id, req.body.distinct_from);
   res.json(await get('SELECT * FROM people WHERE id = ?', [id]));
 }));
 
@@ -844,6 +951,7 @@ app.put('/api/people/:id', asyncRoute(async (req, res) => {
     req.body.phone || '',
     req.params.id,
   ]);
+  await markDistinct(query, req.params.id, req.body.distinct_from);
   res.json(await get('SELECT * FROM people WHERE id = ?', [req.params.id]));
 }));
 
@@ -852,6 +960,7 @@ app.delete('/api/people/:id', asyncRoute(async (req, res) => {
   if (!person) return res.status(404).json({ error: 'Pessoa não encontrada.' });
   await run('DELETE FROM passengers WHERE person_id = ?', [req.params.id]);
   await run('DELETE FROM people WHERE id = ?', [req.params.id]);
+  await forgetPerson(query, req.params.id);
   res.json({ ok: true });
 }));
 
@@ -869,14 +978,28 @@ app.get('/api/trips/:tripId/passengers', asyncRoute(async (req, res) => {
   res.json(rows.map(mapSeat));
 }));
 
-app.post('/api/trips/:tripId/passengers', asyncRoute(async (req, res) => {
+app.post('/api/trips/:tripId/passengers', asyncRoute((req, res) => withSeatLock(async () => {
   const tripId = req.params.tripId;
   let personId = req.body?.person_id;
   const isPaid = req.body?.is_paid ? 1 : 0;
+  const name = trimText(req.body?.name);
+
+  if (!personId && !name) {
+    return res.status(400).json({ error: 'Escolha uma pessoa ou informe o nome.' });
+  }
+  if (personId) {
+    const known = await get('SELECT id FROM people WHERE id = ?', [personId]);
+    if (!known) return res.status(404).json({ error: 'Pessoa não encontrada.' });
+  }
+
+  // Antes de cadastrar: sem vaga, não pode sobrar um cadastro solto.
+  try {
+    await assertSeatAvailable(tripId, personId);
+  } catch (error) {
+    return res.status(error.status || 500).json({ error: error.message });
+  }
 
   if (!personId) {
-    const name = trimText(req.body?.name);
-    if (!name) return res.status(400).json({ error: 'Escolha uma pessoa ou informe o nome.' });
     personId = uuidv4();
     await run(
       'INSERT INTO people (id, name, rg, phone, doc_type, reference_point, reference_point_back) VALUES (?, ?, ?, ?, ?, ?, ?)',
@@ -890,15 +1013,7 @@ app.post('/api/trips/:tripId/passengers', asyncRoute(async (req, res) => {
         trimText(req.body.reference_point_back),
       ],
     );
-  } else {
-    const person = await get('SELECT id FROM people WHERE id = ?', [personId]);
-    if (!person) return res.status(404).json({ error: 'Pessoa não encontrada.' });
-  }
-
-  try {
-    await assertSeatAvailable(tripId, personId);
-  } catch (error) {
-    return res.status(error.status || 500).json({ error: error.message });
+    await markDistinct(query, personId, req.body.distinct_from);
   }
 
   const dropped = await get(
@@ -919,7 +1034,7 @@ app.post('/api/trips/:tripId/passengers', asyncRoute(async (req, res) => {
     [seatId, tripId, personId, person.name, person.rg || '', person.phone || '', isPaid],
   );
   res.json(await seatById(seatId));
-}));
+})));
 
 app.patch('/api/passengers/:id/payment', asyncRoute(async (req, res) => {
   const result = await run('UPDATE passengers SET is_paid = ? WHERE id = ?', [
@@ -939,7 +1054,7 @@ app.patch('/api/passengers/:id/flag', asyncRoute(async (req, res) => {
   res.json({ success: true });
 }));
 
-app.patch('/api/passengers/:id/cancel', asyncRoute(async (req, res) => {
+app.patch('/api/passengers/:id/cancel', asyncRoute((req, res) => withSeatLock(async () => {
   const seat = await get(
     'SELECT id, trip_id, is_cancelled FROM passengers WHERE id = ?',
     [req.params.id],
@@ -966,7 +1081,7 @@ app.patch('/api/passengers/:id/cancel', asyncRoute(async (req, res) => {
 
   await run('UPDATE passengers SET is_cancelled = ? WHERE id = ?', [isCancelled, req.params.id]);
   res.json({ success: true, is_cancelled: Boolean(isCancelled) });
-}));
+})));
 
 app.delete('/api/passengers/:id', asyncRoute(async (req, res) => {
   const result = await run('DELETE FROM passengers WHERE id = ?', [req.params.id]);

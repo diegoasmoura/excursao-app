@@ -3,7 +3,7 @@ import DialogPortal from './DialogPortal';
 import { api } from '../lib/api';
 import { maskPhone } from '../lib/passengerDisplay';
 
-export default function WhatsappDialog({ initialPhone = '', onClose, onSaved }) {
+export default function WhatsappDialog({ initialPhone = '', onClose, onSaved, onChangePassword }) {
   const [phone, setPhone] = useState(maskPhone(initialPhone));
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState(null);
@@ -43,6 +43,9 @@ export default function WhatsappDialog({ initialPhone = '', onClose, onSaved }) 
             onChange={(event) => setPhone(maskPhone(event.target.value))}
           />
         </div>
+        <button type="button" className="table-link" onClick={onChangePassword} disabled={saving}>
+          Trocar a senha do app
+        </button>
         {error && (
           <div className="feedback-warning">
             <strong>{error}</strong>

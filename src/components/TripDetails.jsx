@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ArrowLeft, Ban, RotateCcw, Save, StickyNote, Trash2, UserPlus } from 'lucide-react';
 import { useConfirm } from '../context/ConfirmContext';
 import { api } from '../lib/api';
-import { placeKey, referenceForRoute, routeKey } from '../lib/format';
+import { matchesSearch, placeKey, referenceForRoute, routeKey } from '../lib/format';
 import { formatPassengerPhone, inferDocType } from '../lib/passengerDisplay';
 import DocumentCell from './DocumentCell';
 import NotesEditor from './NotesEditor';
@@ -32,6 +32,7 @@ export default function TripDetails({
   const [query, setQuery] = useState('');
   const [draft, setDraft] = useState(null);
   const [saving, setSaving] = useState(false);
+  const addingRef = useRef(false);
   // O texto mora no editor; aqui fica só o que precisa para saber se mudou.
   // Guardar em ref evita redesenhar a tabela de pessoas a cada tecla.
   const notesRef = useRef(trip.notes ?? '');
@@ -71,11 +72,11 @@ export default function TripDetails({
   }, [current.id]);
 
   const taken = useMemo(() => new Set(passengers.map((seat) => seat.person_id)), [passengers]);
-  const term = query.trim().toLowerCase();
+  const term = query.trim();
   const passengerMatches = useMemo(() => {
     if (!term) return passengers;
     return passengers.filter((seat) =>
-      [seat.name, seat.phone, seat.rg].some((value) => (value || '').toLowerCase().includes(term)),
+      matchesSearch([seat.name, seat.phone, seat.rg], term),
     );
   }, [passengers, term]);
   const matches = useMemo(() => {
@@ -83,21 +84,22 @@ export default function TripDetails({
     return people
       .filter((person) => !taken.has(person.id))
       .filter((person) =>
-        [person.name, person.phone, person.rg].some((value) =>
-          (value || '').toLowerCase().includes(term),
-        ),
+        matchesSearch([person.name, person.phone, person.rg], term),
       )
       .slice(0, 8);
   }, [people, term, taken]);
   const showDirectory = Boolean(term && passengerMatches.length === 0);
 
   const addExisting = async (person) => {
+    if (addingRef.current) return; // toque duplo não coloca duas vezes
+    addingRef.current = true;
     const { data, error } = await api.addPassenger(current.id, { person_id: person.id, is_paid: false });
+    addingRef.current = false;
     if (error) {
       showFeedback('warning', error.message);
       return;
     }
-    setPassengers([...passengers, data]);
+    setPassengers((list) => [...list, data]);
     setQuery('');
     showFeedback('success', `${person.name} entrou nesta viagem.`);
   };
@@ -129,6 +131,7 @@ export default function TripDetails({
       doc_type: draft.doc_type,
       reference_point: draft.reference_point,
       reference_point_back: draft.reference_point_back,
+      distinct_from: draft.distinctFrom ?? [],
     };
 
     if (draft.picked && draft.id) {
@@ -153,9 +156,9 @@ export default function TripDetails({
         showFeedback('warning', error.message);
         return;
       }
-      setPeople(people.map((person) => (person.id === data.id ? { ...person, ...data } : person)));
-      setPassengers(
-        passengers.map((seat) =>
+      setPeople((list) => list.map((person) => (person.id === data.id ? { ...person, ...data } : person)));
+      setPassengers((list) =>
+        list.map((seat) =>
           seat.person_id === data.id
             ? {
                 ...seat,
@@ -180,8 +183,8 @@ export default function TripDetails({
       showFeedback('warning', error.message);
       return;
     }
-    setPassengers([...passengers, data]);
-    setPeople([...people, {
+    setPassengers((list) => [...list, data]);
+    setPeople((list) => [...list, {
       id: data.person_id,
       name: data.name,
       phone: data.phone,
@@ -202,7 +205,7 @@ export default function TripDetails({
       showFeedback('warning', error.message);
       return;
     }
-    setPassengers(passengers.map((item) => (item.id === seat.id ? { ...item, is_paid: next } : item)));
+    setPassengers((list) => list.map((item) => (item.id === seat.id ? { ...item, is_paid: next } : item)));
   };
 
   const toggleGoing = async (seat) => {
@@ -212,7 +215,7 @@ export default function TripDetails({
       showFeedback('warning', error.message);
       return;
     }
-    setPassengers(passengers.map((item) => (item.id === seat.id ? { ...item, is_cancelled: next } : item)));
+    setPassengers((list) => list.map((item) => (item.id === seat.id ? { ...item, is_cancelled: next } : item)));
     showFeedback(
       'success',
       next
@@ -228,7 +231,7 @@ export default function TripDetails({
       showFeedback('warning', error.message);
       return;
     }
-    setPassengers(passengers.map((item) => (item.id === seat.id ? { ...item, is_flagged: next } : item)));
+    setPassengers((list) => list.map((item) => (item.id === seat.id ? { ...item, is_flagged: next } : item)));
   };
 
   const removeSeat = async (seat) => {
@@ -243,7 +246,7 @@ export default function TripDetails({
       showFeedback('warning', error.message);
       return;
     }
-    setPassengers(passengers.filter((item) => item.id !== seat.id));
+    setPassengers((list) => list.filter((item) => item.id !== seat.id));
   };
 
   const saveNotes = async () => {
@@ -416,7 +419,14 @@ export default function TripDetails({
                       </td>
                       <td className={routeKey(current.origin, current.destination) === 'pirapora-uberlandia' ? 'route-back' : 'route-going'}>{referenceForRoute(person, current.origin, current.destination) || '—'}</td>
                       <td>
-                        <button type="button" className="table-link" onClick={() => addExisting(person)}>
+                        <button
+                          type="button"
+                          className="table-link"
+                          onClick={(event) => {
+                            event.stopPropagation(); // a linha também coloca
+                            addExisting(person);
+                          }}
+                        >
                           Colocar
                         </button>
                       </td>

@@ -2,9 +2,12 @@ import { useMemo, useState } from 'react';
 import { foldText } from '../lib/format';
 import {
   DOC_TYPES,
+  digitsOnly,
+  documentKey,
   documentPlaceholder,
   formatPassengerPhone,
   inferDocType,
+  isValidCpf,
   maskDocument,
   maskPhone,
 } from '../lib/passengerDisplay';
@@ -115,6 +118,23 @@ export default function PersonForm({
     [editingOnly, people, value.name],
   );
   const taken = takenIds instanceof Set ? takenIds : new Set(takenIds || []);
+
+  // Documento que já é de outro cadastro. Ao editar, só avisa se o número mudou.
+  const [startDoc] = useState(() => (value.id ? documentKey(value.rg) : ''));
+  const [docBlurred, setDocBlurred] = useState(false);
+  const [mustChoose, setMustChoose] = useState(false);
+  const doc = documentKey(value.rg);
+  const sameDoc = useMemo(
+    () =>
+      !doc || doc === startDoc || value.picked
+        ? []
+        : people.filter((person) => person.id !== value.id && documentKey(person.rg) === doc),
+    [people, doc, startDoc, value.id, value.picked],
+  );
+  const distinctFrom = value.distinctFrom ?? [];
+  const unresolved = sameDoc.filter((person) => !distinctFrom.includes(person.id));
+  const cpfDigits = value.doc_type === 'CPF' ? digitsOnly(value.rg) : '';
+  const cpfWrong = Boolean(cpfDigits) && (cpfDigits.length === 11 || docBlurred) && !isValidCpf(cpfDigits);
 
   const pickPerson = (person) => {
     if (taken.has(person.id)) return;
@@ -238,10 +258,50 @@ export default function PersonForm({
             inputMode={value.doc_type === 'Outro' ? 'text' : 'numeric'}
             placeholder={documentPlaceholder(value.doc_type)}
             value={maskDocument(value.rg, value.doc_type)}
+            onBlur={() => setDocBlurred(true)}
             onChange={(event) => set({ rg: maskDocument(event.target.value, value.doc_type) })}
           />
         </div>
       </div>
+      {cpfWrong && (
+        <p className="person-form__doc-note">Confira o CPF: este número não é válido. Dá para salvar assim mesmo.</p>
+      )}
+      {unresolved.length > 0 && (
+        <div className={`person-form__same-doc ${mustChoose ? 'is-required' : ''}`} role="alert">
+          <p className="person-form__suggest-hint">
+            {mustChoose ? 'Escolha antes de salvar: este documento já está cadastrado' : 'Este documento já está cadastrado'}
+          </p>
+          {unresolved.map((person) => {
+            const already = taken.has(person.id);
+            return (
+              <div key={person.id} className="person-form__same-doc-row">
+                <span>
+                  <strong>{person.name}</strong>
+                  <span>{already ? 'Já nesta viagem' : formatPassengerPhone(person.phone)}</span>
+                </span>
+                {!editingOnly && !already && (
+                  <button type="button" className="btn btn-primary" onClick={() => pickPerson(person)}>
+                    Usar este cadastro
+                  </button>
+                )}
+              </div>
+            );
+          })}
+          <button
+            type="button"
+            className="btn btn-secondary"
+            onClick={() => {
+              set({ distinctFrom: [...distinctFrom, ...unresolved.map((person) => person.id)] });
+              setMustChoose(false);
+            }}
+          >
+            É outra pessoa
+          </button>
+          {editingOnly && (
+            <p>Se for a mesma pessoa, cancele e use <strong>Juntar repetidos</strong> na tela Pessoas.</p>
+          )}
+        </div>
+      )}
       <ReferenceField
         label="Ponto em Uberlândia → Pirapora"
         tone="going"
@@ -264,7 +324,16 @@ export default function PersonForm({
         <button type="button" className="btn btn-secondary" onClick={onCancel} disabled={saving}>
           Cancelar
         </button>
-        <button type="submit" className="btn btn-primary" disabled={saving}>
+        <button
+          type="submit"
+          className="btn btn-primary"
+          disabled={saving}
+          onClick={(event) => {
+            if (!unresolved.length) return;
+            event.preventDefault();
+            setMustChoose(true);
+          }}
+        >
           {saving ? 'Salvando...' : submitLabel}
         </button>
       </div>
