@@ -3078,3 +3078,25 @@ html[data-layout='mobile'] .trips-table {
   min-height: 40px;
   text-decoration: underline;
 }
+
+/*
+ * Tela de toque: a barra de formatação vai para baixo do texto. O menu de copiar do
+ * aparelho abre acima da seleção e cobria os botões. A altura menor deixa texto e
+ * botões acima do teclado.
+ */
+@media (pointer: coarse) {
+  .notes-editor {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .notes-toolbar {
+    order: 2;
+    border-top: 1px solid var(--color-border);
+    border-bottom: 0;
+  }
+
+  html[data-layout] .notes-field__input {
+    max-height: max(170px, 36svh);
+  }
+}

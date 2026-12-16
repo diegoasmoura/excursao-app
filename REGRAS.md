@@ -14,7 +14,7 @@ Acesso: [https://excursao.questlyforms.com.br](https://excursao.questlyforms.com
 
 PWA: no iPhone, Compartilhar → Adicionar à Tela de Início. No Android, Instalar app (HTTPS do domínio público deixa instalar). No NAS o app sobe com Docker; os dados ficam em `data/database.sqlite` e não vão para o Git.
 
-Versão: o número em `package.json` sobe **em todo commit**. No computador a tela mostra `V1.10.1` (hoje). No celular não aparece. Correção = último número; função nova = do meio; mudança grande = o primeiro.
+Versão: o número em `package.json` sobe **em todo commit**. No computador a tela mostra `V1.10.2` (hoje). No celular não aparece. Correção = último número; função nova = do meio; mudança grande = o primeiro.
 
 O quadro ao lado da barra muda de cor por tela: Viagens (azul-cinza), Pessoas (areia), Referências (azul-claro), detalhe (sálvia), Ajustes (lavanda).
 
@@ -57,7 +57,7 @@ O quadro ao lado da barra muda de cor por tela: Viagens (azul-cinza), Pessoas (a
 ### Anotações da viagem
 
 - Cada viagem tem **um** texto livre, no painel **Anotações desta viagem**, abaixo da lista de pessoas.
-- O texto é **formatado, tipo Word**. Barra de botões: **Título**, **Negrito**, **Itálico**, **Sublinhado**, **Lista**, **Lista numerada**, **Realce** (marca-texto amarelo), **3 cores** de texto (marrom, verde, azul) e **Limpar formatação**.
+- O texto é **formatado, tipo Word**. Barra de botões: **Título**, **Negrito**, **Itálico**, **Sublinhado**, **Lista**, **Lista numerada**, **Realce** (marca-texto amarelo), **3 cores** de texto (marrom, verde, azul) e **Limpar formatação**. No celular e no tablet a barra fica **embaixo do texto**, para o menu de copiar do aparelho não cobrir os botões.
 - O botão do formato que está ligado fica aceso. Título e Realce desligam no segundo clique.
 - Selecione o texto e toque no botão. No celular o botão segura a seleção, então ela não some ao tocar.
 - Colar entra como **texto puro**: não vem formatação de fora.

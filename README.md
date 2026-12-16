@@ -43,7 +43,7 @@ docker compose ps
 
 Tem que aparecer **Up**. Conferir log: `docker compose logs --tail 20`.
 
-No computador, na tela de Entrar e no menu, ao lado de Administração, aparece a versão (`V1.10.1`). No celular não aparece. O número fica em `package.json`. **Cada commit sobe essa versão** (correção `1.10.2`, função nova `1.11.0`, mudança grande `2.0.0`). Se mudou depois do update no NAS, o app novo entrou.
+No computador, na tela de Entrar e no menu, ao lado de Administração, aparece a versão (`V1.10.2`). No celular não aparece. O número fica em `package.json`. **Cada commit sobe essa versão** (correção `1.10.3`, função nova `1.11.0`, mudança grande `2.0.0`). Se mudou depois do update no NAS, o app novo entrou.
 
 Importar a lista de pessoas (360 cadastros, sem duplicar documento ou nome+telefone). Só entra na lista geral; não senta em viagem. Depois do build:
 
@@ -124,7 +124,7 @@ A confirmação diz quantas pessoas vão, quantas pagas e quantas não vão. Can
 
 Cada viagem tem **um** texto livre no painel **Anotações desta viagem**, abaixo da lista de pessoas.
 
-O texto é **formatado, tipo Word**. A barra de botões tem **Título**, **Negrito**, **Itálico**, **Sublinhado**, **Lista**, **Lista numerada**, **Realce** (marca-texto amarelo), **3 cores** de texto (marrom, verde, azul) e **Limpar formatação**. O botão do formato ligado fica aceso; Título e Realce desligam no segundo clique. Selecione o texto e toque no botão — no celular o botão segura a seleção, então ela não some. Colar entra como texto puro.
+O texto é **formatado, tipo Word**. A barra de botões tem **Título**, **Negrito**, **Itálico**, **Sublinhado**, **Lista**, **Lista numerada**, **Realce** (marca-texto amarelo), **3 cores** de texto (marrom, verde, azul) e **Limpar formatação**. No celular e no tablet a barra fica **embaixo do texto**, para o menu de copiar do aparelho não cobrir os botões. O botão do formato ligado fica aceso; Título e Realce desligam no segundo clique. Selecione o texto e toque no botão — no celular o botão segura a seleção, então ela não some. Colar entra como texto puro.
 
 Grava só no botão **Salvar anotações**; o selo ao lado do título diz **Gravado**, **Falta gravar** ou **Gravando…**. Sair com texto sem gravar pergunta antes.
 
