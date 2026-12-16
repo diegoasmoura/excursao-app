@@ -9,6 +9,7 @@ export const DEFAULT_PDF_COLUMNS = {
   document: true,
   ref: true,
   payment: false,
+  groups: false,
   annotations: false,
 };
 
@@ -18,6 +19,7 @@ const OPTIONS = [
   { key: 'document', label: 'Documento' },
   { key: 'ref', label: 'Ref.' },
   { key: 'payment', label: 'Pagamento' },
+  { key: 'groups', label: 'Quem viaja junto' },
   { key: 'annotations', label: 'Anotações' },
 ];
 

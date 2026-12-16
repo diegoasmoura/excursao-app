@@ -4,6 +4,7 @@ import { api } from './api';
 import { displayPlace, formatTripDate, formatTripDateLong, placeKey, referenceForRoute } from './format';
 import { isEmptyNotes, notesToHtml } from './richText';
 import { maskDocument } from './passengerDisplay';
+import { buildTravelGroups, seatWish } from './travelGroups';
 
 const NAVY = [15, 23, 42];
 const HEADER = [30, 58, 95];
@@ -394,7 +395,7 @@ function widthsFor(columns) {
   return rounded;
 }
 
-function buildPdf(trip, passengers, columns, { dropped = 0 } = {}) {
+function buildPdf(trip, passengers, columns, { dropped = 0, groups = [] } = {}) {
   const doc = new jsPDF({ orientation: 'landscape', unit: 'mm', format: 'a4' });
   const pageWidth = doc.internal.pageSize.getWidth();
   const paid = passengers.filter((seat) => seat.is_paid).length;
@@ -473,6 +474,36 @@ function buildPdf(trip, passengers, columns, { dropped = 0 } = {}) {
     },
   });
 
+  if (groups.length) {
+    const order = new Map(passengers.map((seat, index) => [seat.id, index + 1]));
+    autoTable(doc, {
+      startY: (doc.lastAutoTable?.finalY || 34) + 8,
+      margin: { left: 10, right: 10, top: 14, bottom: 14 },
+      tableWidth: 277,
+      rowPageBreak: 'avoid',
+      head: [['Quem viaja junto', 'Lugar no ônibus']],
+      body: groups.map((group) => [
+        group.seats
+          .map((seat) => (columns?.number ? `${order.get(seat.id)}. ${oneLine(seat.name)}` : oneLine(seat.name)))
+          .join('  +  '),
+        seatWish(group) || 'Juntos',
+      ]),
+      styles: {
+        font: 'helvetica',
+        fontSize: 10,
+        cellPadding: 2.4,
+        textColor: [30, 41, 59],
+        lineColor: BORDER,
+        lineWidth: 0.2,
+        valign: 'middle',
+      },
+      headStyles: { fillColor: HEADER, textColor: 255, fontStyle: 'bold' },
+      alternateRowStyles: { fillColor: PAPER_ALT },
+      bodyStyles: { fillColor: PAPER },
+      columnStyles: { 1: { cellWidth: 95 } },
+    });
+  }
+
   const annotationColumns = selectedAnnotationColumns(columns);
   if (annotationColumns.includes('notes') && trip.notes && !isEmptyNotes(trip.notes)) {
     let startY = (doc.lastAutoTable?.finalY || 34) + 10;
@@ -533,5 +564,11 @@ export async function downloadTripPdf(trip, columns) {
   const seats = data ?? [];
   // Quem marcou "não vai" fica de fora da lista impressa.
   const going = seats.filter((seat) => !seat.is_cancelled);
-  createTripPdf(trip, going, columns, { dropped: seats.length - going.length }).save(tripPdfFileName(trip));
+  let groups = [];
+  if (columns?.groups) {
+    const saved = await api.getTripGroups(trip.id);
+    if (saved.error) throw new Error(saved.error.message);
+    groups = buildTravelGroups(seats, saved.data.groups);
+  }
+  createTripPdf(trip, going, columns, { dropped: seats.length - going.length, groups }).save(tripPdfFileName(trip));
 }

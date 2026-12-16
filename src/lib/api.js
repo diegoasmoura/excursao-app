@@ -62,6 +62,11 @@ export const api = {
     request(`/api/people/${id}`, { method: 'PUT', body: JSON.stringify(person) }),
   deletePerson: (id) => request(`/api/people/${id}`, { method: 'DELETE' }),
   getPassengers: (tripId) => request(`/api/trips/${tripId}/passengers`),
+  getTripGroups: (tripId) => request(`/api/trips/${tripId}/groups`),
+  saveTripGroup: (tripId, group) =>
+    request(`/api/trips/${tripId}/groups`, { method: 'PUT', body: JSON.stringify(group) }),
+  resetTripGroup: (tripId, id = null) =>
+    request(`/api/trips/${tripId}/groups/reset`, { method: 'POST', body: JSON.stringify({ id }) }),
   addPassenger: (tripId, payload) =>
     request(`/api/trips/${tripId}/passengers`, { method: 'POST', body: JSON.stringify(payload) }),
   setPassengerPayment: (id, isPaid) =>

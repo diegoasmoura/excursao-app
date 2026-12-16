@@ -10,6 +10,7 @@ import OccupancyMeter from './OccupancyMeter';
 import PassengerTable from './PassengerTable';
 import DialogPortal from './DialogPortal';
 import PersonForm, { emptyPersonForm } from './PersonForm';
+import TravelGroups from './TravelGroups';
 import TripHighlights from './TripHighlights';
 
 export default function TripDetails({
@@ -102,6 +103,11 @@ export default function TripDetails({
     setPassengers((list) => [...list, data]);
     setQuery('');
     showFeedback('success', `${person.name} entrou nesta viagem.`);
+  };
+
+  const applyGroups = (seats) => {
+    const groupOf = new Map(seats.map((seat) => [seat.id, seat.group_id]));
+    setPassengers((list) => list.map((seat) => (groupOf.has(seat.id) ? { ...seat, group_id: groupOf.get(seat.id) } : seat)));
   };
 
   const startCreate = (name = '') => {
@@ -470,6 +476,8 @@ export default function TripDetails({
           </>
         ) : null}
       </div>
+
+      {!loading && <TravelGroups tripId={current.id} passengers={passengers} onSeats={applyGroups} />}
 
       <div className="panel trip-notes">
         <div className="trip-notes__head">

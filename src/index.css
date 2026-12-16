@@ -2985,3 +2985,80 @@ html[data-layout='mobile'] .trips-table {
     display: none;
   }
 }
+
+/* Quem viaja junto */
+.travel-groups__list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.travel-groups__list li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 0;
+  border-top: 1px solid var(--color-border);
+}
+
+.travel-groups__list li > div {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+  font-size: 17px;
+  overflow-wrap: anywhere;
+}
+
+.travel-groups__list .btn {
+  flex-shrink: 0;
+}
+
+.travel-groups__wish {
+  justify-self: start;
+  padding: 2px 10px;
+  background: var(--color-pending-bg);
+  color: var(--color-pending);
+  font-weight: 700;
+}
+
+.travel-groups__reason {
+  color: var(--color-gray-dark);
+  font-size: 15px;
+}
+
+.group-people {
+  display: grid;
+  gap: 8px;
+  max-height: 300px;
+  margin: 10px 0 16px;
+  overflow-y: auto;
+}
+
+.group-people small {
+  display: block;
+  color: var(--color-gray-dark);
+  font-size: 14px;
+}
+
+.confirm-dialog .group-title {
+  margin: 0 0 8px;
+  font-size: 17px;
+}
+
+.group-tags,
+.group-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 20px;
+  margin-bottom: 16px;
+}
+
+.group-tags {
+  gap: 8px;
+}
+
+.group-links .table-link {
+  min-height: 40px;
+  text-decoration: underline;
+}

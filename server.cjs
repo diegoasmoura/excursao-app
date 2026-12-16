@@ -10,6 +10,7 @@ const path = require('path');
 const {
   forgetPerson, listDuplicates, listMerges, markDistinct, mergePeople, setupMergeTables, transaction, undoMerge,
 } = require('./people-merge.cjs');
+const { dropEmptyGroups, readGroups, resetGroup, saveGroup, setupGroupTables } = require('./trip-groups.cjs');
 
 const scrypt = promisify(crypto.scrypt);
 
@@ -146,7 +147,7 @@ const TRIP_COUNTS_SQL = `COUNT(CASE WHEN p.is_cancelled = 0 THEN p.id END) AS pa
              SUM(CASE WHEN p.is_paid = 1 AND p.is_cancelled = 0 THEN 1 ELSE 0 END) AS paid_count,
              SUM(CASE WHEN p.is_cancelled = 1 THEN 1 ELSE 0 END) AS dropped_count`;
 
-const SEAT_COLUMNS = `p.id, p.trip_id, p.person_id, p.is_paid, p.is_cancelled, p.is_flagged, p.created_at,
+const SEAT_COLUMNS = `p.id, p.trip_id, p.person_id, p.is_paid, p.is_cancelled, p.is_flagged, p.group_id, p.created_at,
              pe.name, pe.rg, pe.phone, pe.doc_type, pe.reference_point, pe.reference_point_back`;
 
 function asyncRoute(handler) {
@@ -352,6 +353,8 @@ async function setupDatabase() {
   if (!columns.some((column) => column.name === 'is_flagged')) {
     await run('ALTER TABLE passengers ADD COLUMN is_flagged INTEGER NOT NULL DEFAULT 0');
   }
+
+  await setupGroupTables(query);
 
   const tripColumns = await all('PRAGMA table_info(trips)');
   if (!tripColumns.some((column) => column.name === 'notes')) {
@@ -677,6 +680,7 @@ app.delete('/api/trips/:id', asyncRoute(async (req, res) => {
   }
   await run('DELETE FROM passengers WHERE trip_id = ?', [req.params.id]);
   await run('DELETE FROM trips WHERE id = ?', [req.params.id]);
+  await dropEmptyGroups(query);
   res.json({ ok: true });
 }));
 
@@ -877,8 +881,8 @@ app.post('/api/duplicates/distinct', asyncRoute(async (req, res) => {
   res.json({ ok: true });
 }));
 
-/** Juntar mexe nos lugares: entra na mesma fila de quem senta, e numa transação. */
-function mergeRoute(task) {
+/** Mexe em vários lugares de uma vez: entra na mesma fila de quem senta, e numa transação. */
+function seatRoute(task) {
   return asyncRoute((req, res) => withSeatLock(async () => {
     try {
       res.json(await transaction(dbPath, (q) => task(q, req)));
@@ -889,8 +893,8 @@ function mergeRoute(task) {
   }));
 }
 
-app.post('/api/duplicates/merge', mergeRoute((q, req) => mergePeople(q, req.body?.keep_id, req.body?.remove_id)));
-app.post('/api/duplicates/merges/:id/undo', mergeRoute((q, req) => undoMerge(q, req.params.id)));
+app.post('/api/duplicates/merge', seatRoute((q, req) => mergePeople(q, req.body?.keep_id, req.body?.remove_id)));
+app.post('/api/duplicates/merges/:id/undo', seatRoute((q, req) => undoMerge(q, req.params.id)));
 
 app.get('/api/people/:id', asyncRoute(async (req, res) => {
   const person = await get('SELECT * FROM people WHERE id = ?', [req.params.id]);
@@ -961,6 +965,7 @@ app.delete('/api/people/:id', asyncRoute(async (req, res) => {
   await run('DELETE FROM passengers WHERE person_id = ?', [req.params.id]);
   await run('DELETE FROM people WHERE id = ?', [req.params.id]);
   await forgetPerson(query, req.params.id);
+  await dropEmptyGroups(query);
   res.json({ ok: true });
 }));
 
@@ -977,6 +982,13 @@ app.get('/api/trips/:tripId/passengers', asyncRoute(async (req, res) => {
   );
   res.json(rows.map(mapSeat));
 }));
+
+app.get('/api/trips/:tripId/groups', asyncRoute(async (req, res) => {
+  res.json(await readGroups(query, req.params.tripId));
+}));
+
+app.put('/api/trips/:tripId/groups', seatRoute((q, req) => saveGroup(q, req.params.tripId, req.body)));
+app.post('/api/trips/:tripId/groups/reset', seatRoute((q, req) => resetGroup(q, req.params.tripId, req.body?.id)));
 
 app.post('/api/trips/:tripId/passengers', asyncRoute((req, res) => withSeatLock(async () => {
   const tripId = req.params.tripId;
@@ -1085,6 +1097,7 @@ app.patch('/api/passengers/:id/cancel', asyncRoute((req, res) => withSeatLock(as
 
 app.delete('/api/passengers/:id', asyncRoute(async (req, res) => {
   const result = await run('DELETE FROM passengers WHERE id = ?', [req.params.id]);
+  await dropEmptyGroups(query);
   if (!result.changes) return res.status(404).json({ error: 'Lugar não encontrado.' });
   res.json({ success: true });
 }));

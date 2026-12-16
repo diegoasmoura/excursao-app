@@ -43,7 +43,7 @@ docker compose ps
 
 Tem que aparecer **Up**. Conferir log: `docker compose logs --tail 20`.
 
-No computador, na tela de Entrar e no menu, ao lado de Administração, aparece a versão (`V1.9.1`). No celular não aparece. O número fica em `package.json`. **Cada commit sobe essa versão** (correção `1.9.2`, função nova `1.10.0`, mudança grande `2.0.0`). Se mudou depois do update no NAS, o app novo entrou.
+No computador, na tela de Entrar e no menu, ao lado de Administração, aparece a versão (`V1.10.0`). No celular não aparece. O número fica em `package.json`. **Cada commit sobe essa versão** (correção `1.10.1`, função nova `1.11.0`, mudança grande `2.0.0`). Se mudou depois do update no NAS, o app novo entrou.
 
 Importar a lista de pessoas (360 cadastros, sem duplicar documento ou nome+telefone). Só entra na lista geral; não senta em viagem. Depois do build:
 
@@ -109,6 +109,16 @@ Cancelar existe em dois lugares: no ícone da linha e no botão **Cancelar viage
 A confirmação diz quantas pessoas vão, quantas pagas e quantas não vão. Cancelar **não apaga nada**: a viagem muda de aba, as pessoas continuam sentadas e a lista continua lá. Dentro da viagem cancelada aparecem **Voltar viagem** e **Excluir de vez**.
 
 **Voltar** devolve para Próximas ou Realizadas conforme a data. **Excluir de vez** só existe em viagem cancelada, pede confirmação e apaga a viagem e os lugares — as pessoas continuam na lista geral.
+
+#### Quem viaja junto
+
+- Painel na tela da viagem, entre a lista e as anotações. Junta quem tem o **mesmo telefone** ou o **mesmo documento** naquela viagem.
+- É **vivo**: quem entra, sai, marca **não vai** ou troca de telefone muda o quadro na hora. Usa sempre o nome, porque o N. da lista muda quando alguém desiste.
+- **Mudar** e **Novo grupo ou lugar** deixam juntar, separar e pedir lugar: na frente, no fundo, lado do motorista, lado contrário, janela e um recado de até 120 letras. Vale para um grupo ou para uma pessoa só.
+- O que o pai muda **vale mais** que a sugestão e fica só naquela viagem. Parente que chegar depois com o mesmo telefone entra no grupo dele. Quem foi separado não volta sozinho.
+- **Voltar à sugestão** apaga o que foi marcado.
+- Não mexe nas **Anotações**, que continuam só do pai. Não escolhe poltrona.
+- No PDF entra só com **Quem viaja junto** marcado, depois da lista. Ali o número ao lado do nome é o N. daquela mesma folha.
 
 #### Anotações da viagem
 

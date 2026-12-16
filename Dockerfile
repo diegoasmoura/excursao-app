@@ -14,7 +14,7 @@ RUN apt-get update \
 COPY package.json package-lock.json ./
 RUN npm ci --omit=dev \
   && npm rebuild sqlite3 --build-from-source
-COPY server.cjs people-merge.cjs ./
+COPY server.cjs people-merge.cjs trip-groups.cjs ./
 COPY scripts ./scripts
 COPY --from=build /app/dist ./dist
 RUN mkdir -p /app/data

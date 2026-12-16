@@ -188,7 +188,10 @@ async function mergePeople(q, keepId, removeId) {
     await q.run('UPDATE passengers SET is_paid = ?, is_cancelled = ?, is_flagged = ? WHERE id = ?', [
       flags.is_paid, flags.is_cancelled, flags.is_flagged, twin.id,
     ]);
-    joined.push({ seat, twin, flags });
+    // O pedido de lugar não se perde: quem fica herda o grupo, se não tinha um.
+    const inherits = twin.group_id == null && seat.group_id != null;
+    if (inherits) await q.run('UPDATE passengers SET group_id = ? WHERE id = ?', [seat.group_id, twin.id]);
+    joined.push({ seat, twin, flags, inherits });
   }
 
   await writePerson(q, after);
@@ -233,7 +236,7 @@ async function undoMerge(q, mergeId) {
     ]);
   }
 
-  for (const { seat, twin, flags } of joined) {
+  for (const { seat, twin, flags, inherits } of joined) {
     const trip = await q.get('SELECT id, capacity FROM trips WHERE id = ?', [seat.trip_id]);
     const current = await q.get('SELECT * FROM passengers WHERE id = ?', [twin.id]);
     if (!trip || !current) continue; // a viagem ou o lugar saiu depois: não volta
@@ -241,6 +244,9 @@ async function undoMerge(q, mergeId) {
       if (current[flag] === flags[flag]) {
         await q.run(`UPDATE passengers SET ${flag} = ? WHERE id = ?`, [twin[flag], twin.id]);
       }
+    }
+    if (inherits && current.group_id === seat.group_id) {
+      await q.run('UPDATE passengers SET group_id = NULL WHERE id = ?', [twin.id]);
     }
     const seatColumns = Object.keys(seat);
     await q.run(
@@ -280,5 +286,5 @@ async function forgetPerson(q, personId) {
 }
 
 module.exports = {
-  forgetPerson, listDuplicates, listMerges, markDistinct, mergePeople, setupMergeTables, transaction, undoMerge,
+  docKey, fail, forgetPerson, listDuplicates, listMerges, markDistinct, mergePeople, setupMergeTables, transaction, undoMerge,
 };

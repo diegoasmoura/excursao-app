@@ -14,7 +14,7 @@ Acesso: [https://excursao.questlyforms.com.br](https://excursao.questlyforms.com
 
 PWA: no iPhone, Compartilhar → Adicionar à Tela de Início. No Android, Instalar app (HTTPS do domínio público deixa instalar). No NAS o app sobe com Docker; os dados ficam em `data/database.sqlite` e não vão para o Git.
 
-Versão: o número em `package.json` sobe **em todo commit**. No computador a tela mostra `V1.9.1` (hoje). No celular não aparece. Correção = último número; função nova = do meio; mudança grande = o primeiro.
+Versão: o número em `package.json` sobe **em todo commit**. No computador a tela mostra `V1.10.0` (hoje). No celular não aparece. Correção = último número; função nova = do meio; mudança grande = o primeiro.
 
 O quadro ao lado da barra muda de cor por tela: Viagens (azul-cinza), Pessoas (areia), Referências (azul-claro), detalhe (sálvia), Ajustes (lavanda).
 
@@ -43,6 +43,16 @@ O quadro ao lado da barra muda de cor por tela: Viagens (azul-cinza), Pessoas (a
 - **Voltar** devolve para Próximas ou Realizadas, conforme a data.
 - **Excluir de vez** só existe em viagem cancelada, na aba Canceladas ou dentro dela. Pede confirmação e apaga a viagem e os lugares. Pessoas **não são apagadas**.
 - Linha cancelada fica **cinza e riscada**, com o selo **Cancelada** ao lado da data.
+
+### Quem viaja junto
+
+- Painel na tela da viagem, entre a lista e as anotações. Junta quem tem o **mesmo telefone** ou o **mesmo documento** naquela viagem.
+- É **vivo**: quem entra, sai, marca **não vai** ou troca de telefone muda o quadro na hora. Usa sempre o nome, porque o N. da lista muda quando alguém desiste.
+- **Mudar** e **Novo grupo ou lugar** deixam juntar, separar e pedir lugar: na frente, no fundo, lado do motorista, lado contrário, janela e um recado de até 120 letras. Vale para um grupo ou para uma pessoa só.
+- O que o pai muda **vale mais** que a sugestão e fica só naquela viagem. Parente que chegar depois com o mesmo telefone entra no grupo dele. Quem foi separado não volta sozinho.
+- **Voltar à sugestão** apaga o que foi marcado.
+- Não mexe nas **Anotações**, que continuam só do pai. Não escolhe poltrona.
+- No PDF entra só com **Quem viaja junto** marcado, depois da lista. Ali o número ao lado do nome é o N. daquela mesma folha.
 
 ### Anotações da viagem
 
