@@ -45,9 +45,9 @@ function hasNotes(trip) {
 function tripPeopleSentence(trip) {
   const { passengerCount, paidCount, droppedCount } = tripCounts(trip);
   if (passengerCount === 0 && droppedCount === 0) return 'Ninguém está nesta viagem.';
-  const parts = [`${passengerCount} ${passengerCount === 1 ? 'pessoa vai' : 'pessoas vão'}`];
+  const parts = [`${passengerCount} ${passengerCount === 1 ? 'lugar ocupado' : 'lugares ocupados'}`];
   if (paidCount > 0) parts.push(`${paidCount} ${paidCount === 1 ? 'paga' : 'pagas'}`);
-  if (droppedCount > 0) parts.push(`${droppedCount} ${droppedCount === 1 ? 'não vai' : 'não vão'}`);
+  if (droppedCount > 0) parts.push(`${droppedCount} ${droppedCount === 1 ? 'cancelado' : 'cancelados'}`);
   return `Tem ${parts.join(', ')}.`;
 }
 

@@ -129,10 +129,18 @@ function dateForWeekday(weekday, from) {
   return date;
 }
 
+/**
+ * Status do lugar, na ordem do toque: Reserva → Confirmado → Sem resposta → Cancelado → Reserva.
+ * `is_cancelled` continua no banco e anda junto: é 1 só quando o status é cancelado.
+ */
+const ATTENDANCE = ['reserva', 'confirmado', 'sem_resposta', 'cancelado'];
+
 function mapSeat(row) {
   if (!row) return row;
+  const cancelled = row.is_cancelled === 1 || row.is_cancelled === true;
   return {
     ...row,
+    attendance: ATTENDANCE.includes(row.attendance) ? row.attendance : cancelled ? 'cancelado' : 'reserva',
     is_paid: row.is_paid === 1 || row.is_paid === true,
     is_cancelled: row.is_cancelled === 1 || row.is_cancelled === true,
     is_flagged: row.is_flagged === 1 || row.is_flagged === true,
@@ -140,14 +148,17 @@ function mapSeat(row) {
 }
 
 /**
- * Quem marcou "não vai" não conta na lotação nem nos pagos.
- * `dropped_count` é só para a tela mostrar quantos desistiram.
+ * Cancelado não conta na lotação nem nos pagos. Reserva, Confirmado e Sem resposta ocupam o lugar.
+ * `dropped_count` é quantos cancelaram; os outros três são só para a tela mostrar.
  */
 const TRIP_COUNTS_SQL = `COUNT(CASE WHEN p.is_cancelled = 0 THEN p.id END) AS passenger_count,
              SUM(CASE WHEN p.is_paid = 1 AND p.is_cancelled = 0 THEN 1 ELSE 0 END) AS paid_count,
-             SUM(CASE WHEN p.is_cancelled = 1 THEN 1 ELSE 0 END) AS dropped_count`;
+             SUM(CASE WHEN p.is_cancelled = 1 THEN 1 ELSE 0 END) AS dropped_count,
+             SUM(CASE WHEN p.is_cancelled = 0 AND p.attendance = 'confirmado' THEN 1 ELSE 0 END) AS confirmed_count,
+             SUM(CASE WHEN p.is_cancelled = 0 AND p.attendance = 'reserva' THEN 1 ELSE 0 END) AS reserved_count,
+             SUM(CASE WHEN p.is_cancelled = 0 AND p.attendance = 'sem_resposta' THEN 1 ELSE 0 END) AS no_answer_count`;
 
-const SEAT_COLUMNS = `p.id, p.trip_id, p.person_id, p.is_paid, p.is_cancelled, p.is_flagged, p.group_id, p.created_at,
+const SEAT_COLUMNS = `p.id, p.trip_id, p.person_id, p.is_paid, p.is_cancelled, p.attendance, p.is_flagged, p.group_id, p.created_at,
              pe.name, pe.rg, pe.phone, pe.doc_type, pe.reference_point, pe.reference_point_back`;
 
 function asyncRoute(handler) {
@@ -350,6 +361,12 @@ async function setupDatabase() {
   if (!columns.some((column) => column.name === 'is_cancelled')) {
     await run('ALTER TABLE passengers ADD COLUMN is_cancelled INTEGER NOT NULL DEFAULT 0');
   }
+  if (!columns.some((column) => column.name === 'attendance')) {
+    // Quem já estava na viagem antes dos quatro status: "vai" vira Confirmado, "não vai" vira Cancelado.
+    // Assim o PDF, que só imprime Confirmado, continua saindo igual.
+    await run("ALTER TABLE passengers ADD COLUMN attendance TEXT NOT NULL DEFAULT 'reserva'");
+    await run("UPDATE passengers SET attendance = CASE WHEN is_cancelled = 1 THEN 'cancelado' ELSE 'confirmado' END");
+  }
   if (!columns.some((column) => column.name === 'is_flagged')) {
     await run('ALTER TABLE passengers ADD COLUMN is_flagged INTEGER NOT NULL DEFAULT 0');
   }
@@ -453,6 +470,9 @@ function mapTrip(row) {
     passenger_count: passengerCount,
     paid_count: paidCount,
     dropped_count: droppedCount,
+    confirmed_count: Number(row.confirmed_count ?? 0),
+    reserved_count: Number(row.reserved_count ?? 0),
+    no_answer_count: Number(row.no_answer_count ?? 0),
     passengers: [{ count: passengerCount }],
   };
 }
@@ -902,7 +922,7 @@ app.get('/api/people/:id', asyncRoute(async (req, res) => {
   const trips = await all(
     `
       SELECT t.id, t.origin, t.destination, t.trip_date, t.status AS trip_status,
-             p.is_paid, p.is_cancelled, p.id AS seat_id
+             p.is_paid, p.is_cancelled, p.attendance, p.id AS seat_id
       FROM passengers p
       JOIN trips t ON t.id = p.trip_id
       WHERE p.person_id = ?
@@ -1033,16 +1053,16 @@ app.post('/api/trips/:tripId/passengers', asyncRoute((req, res) => withSeatLock(
     [tripId, personId],
   );
   if (dropped) {
-    // Quem tinha desistido e voltou: reativa o mesmo lugar e mantém o pagamento já marcado.
-    await run('UPDATE passengers SET is_cancelled = 0 WHERE id = ?', [dropped.id]);
+    // Quem tinha desistido e voltou: reativa o mesmo lugar como Reserva e mantém o pagamento já marcado.
+    await run("UPDATE passengers SET is_cancelled = 0, attendance = 'reserva' WHERE id = ?", [dropped.id]);
     return res.json(await seatById(dropped.id));
   }
 
   const person = await get('SELECT * FROM people WHERE id = ?', [personId]);
   const seatId = uuidv4();
   await run(
-    `INSERT INTO passengers (id, trip_id, person_id, name, rg, phone, is_paid, is_cancelled)
-     VALUES (?, ?, ?, ?, ?, ?, ?, 0)`,
+    `INSERT INTO passengers (id, trip_id, person_id, name, rg, phone, is_paid, is_cancelled, attendance)
+     VALUES (?, ?, ?, ?, ?, ?, ?, 0, 'reserva')`,
     [seatId, tripId, personId, person.name, person.rg || '', person.phone || '', isPaid],
   );
   res.json(await seatById(seatId));
@@ -1066,20 +1086,19 @@ app.patch('/api/passengers/:id/flag', asyncRoute(async (req, res) => {
   res.json({ success: true });
 }));
 
-app.patch('/api/passengers/:id/cancel', asyncRoute((req, res) => withSeatLock(async () => {
+/** Troca o status do lugar. Sair de Cancelado precisa de vaga livre, igual a colocar uma pessoa nova. */
+async function setSeatAttendance(req, res, attendance) {
+  if (!ATTENDANCE.includes(attendance)) {
+    return res.status(400).json({ error: 'Status inválido.' });
+  }
   const seat = await get(
-    'SELECT id, trip_id, is_cancelled FROM passengers WHERE id = ?',
+    'SELECT id, trip_id, is_cancelled, attendance FROM passengers WHERE id = ?',
     [req.params.id],
   );
   if (!seat) return res.status(404).json({ error: 'Lugar não encontrado.' });
 
-  const isCancelled = req.body?.is_cancelled ? 1 : 0;
-  if (isCancelled === seat.is_cancelled) {
-    return res.json({ success: true, is_cancelled: Boolean(isCancelled) });
-  }
-
-  // Voltar a viajar precisa de vaga livre, igual a colocar uma pessoa nova.
-  if (!isCancelled) {
+  const isCancelled = attendance === 'cancelado' ? 1 : 0;
+  if (seat.is_cancelled === 1 && !isCancelled) {
     try {
       await assertSeatAvailable(seat.trip_id, null);
     } catch (error) {
@@ -1091,8 +1110,28 @@ app.patch('/api/passengers/:id/cancel', asyncRoute((req, res) => withSeatLock(as
     }
   }
 
-  await run('UPDATE passengers SET is_cancelled = ? WHERE id = ?', [isCancelled, req.params.id]);
-  res.json({ success: true, is_cancelled: Boolean(isCancelled) });
+  await run('UPDATE passengers SET is_cancelled = ?, attendance = ? WHERE id = ?', [
+    isCancelled,
+    attendance,
+    req.params.id,
+  ]);
+  res.json({ success: true, attendance, is_cancelled: Boolean(isCancelled) });
+}
+
+app.patch('/api/passengers/:id/attendance', asyncRoute((req, res) => withSeatLock(
+  () => setSeatAttendance(req, res, req.body?.attendance),
+)));
+
+// Rota antiga (Vai / Não vai): continua funcionando para quem ainda está com a tela velha aberta.
+app.patch('/api/passengers/:id/cancel', asyncRoute((req, res) => withSeatLock(async () => {
+  if (!req.body?.is_cancelled) {
+    const seat = await get('SELECT is_cancelled, attendance FROM passengers WHERE id = ?', [req.params.id]);
+    // Já estava na viagem: não troca Confirmado ou Sem resposta por Reserva.
+    if (seat && seat.is_cancelled === 0) {
+      return res.json({ success: true, attendance: seat.attendance, is_cancelled: false });
+    }
+  }
+  return setSeatAttendance(req, res, req.body?.is_cancelled ? 'cancelado' : 'reserva');
 })));
 
 app.delete('/api/passengers/:id', asyncRoute(async (req, res) => {

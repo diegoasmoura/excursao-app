@@ -5,6 +5,7 @@ import { displayPlace, formatTripDate, formatTripDateLong, placeKey, referenceFo
 import { isEmptyNotes, notesToHtml } from './richText';
 import { maskDocument } from './passengerDisplay';
 import { buildTravelGroups, seatWish } from './travelGroups';
+import { seatAttendance } from './attendance';
 
 const NAVY = [15, 23, 42];
 const HEADER = [30, 58, 95];
@@ -395,7 +396,7 @@ function widthsFor(columns) {
   return rounded;
 }
 
-function buildPdf(trip, passengers, columns, { dropped = 0, groups = [] } = {}) {
+function buildPdf(trip, passengers, columns, { reserved = 0, noAnswer = 0, groups = [] } = {}) {
   const doc = new jsPDF({ orientation: 'landscape', unit: 'mm', format: 'a4' });
   const pageWidth = doc.internal.pageSize.getWidth();
   const paid = passengers.filter((seat) => seat.is_paid).length;
@@ -428,7 +429,9 @@ function buildPdf(trip, passengers, columns, { dropped = 0, groups = [] } = {}) 
     `${paid} pagos`,
     countWord(passengers.length - paid, 'pendente', 'pendentes'),
   ];
-  if (dropped > 0) summary.push(countWord(dropped, 'não vai', 'não vão'));
+  // Só Confirmado sai na lista. O cabeçalho avisa quem ficou de fora e ainda ocupa lugar.
+  if (reserved > 0) summary.push(countWord(reserved, 'reserva', 'reservas'));
+  if (noAnswer > 0) summary.push(`${noAnswer} sem resposta`);
   doc.text(summary.join('   ·   '), pageWidth - 14, 20, { align: 'right' });
 
   autoTable(doc, {
@@ -562,13 +565,15 @@ export async function downloadTripPdf(trip, columns) {
   const { data, error } = await api.getPassengers(trip.id);
   if (error) throw new Error(error.message);
   const seats = data ?? [];
-  // Quem marcou "não vai" fica de fora da lista impressa.
-  const going = seats.filter((seat) => !seat.is_cancelled);
+  // Só quem está Confirmado sai na lista impressa.
+  const confirmed = seats.filter((seat) => seatAttendance(seat) === 'confirmado');
+  const reserved = seats.filter((seat) => seatAttendance(seat) === 'reserva').length;
+  const noAnswer = seats.filter((seat) => seatAttendance(seat) === 'sem_resposta').length;
   let groups = [];
   if (columns?.groups) {
     const saved = await api.getTripGroups(trip.id);
     if (saved.error) throw new Error(saved.error.message);
-    groups = buildTravelGroups(seats, saved.data.groups);
+    groups = buildTravelGroups(confirmed, saved.data.groups);
   }
-  createTripPdf(trip, going, columns, { dropped: seats.length - going.length, groups }).save(tripPdfFileName(trip));
+  createTripPdf(trip, confirmed, columns, { reserved, noAnswer, groups }).save(tripPdfFileName(trip));
 }

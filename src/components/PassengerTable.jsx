@@ -1,5 +1,5 @@
 import { useEffect, useMemo } from 'react';
-import { Pencil, Star, UserCheck, UserMinus, UserX } from 'lucide-react';
+import { Pencil, Star, UserMinus } from 'lucide-react';
 import {
   createColumnHelper,
   createSortedRowModel,
@@ -12,6 +12,7 @@ import { useLayout } from '../context/LayoutContext';
 import { formatPassengerPhone } from '../lib/passengerDisplay';
 import { referenceForRoute, routeKey } from '../lib/format';
 import { passengerWhatsappUrl } from '../lib/tripPdf';
+import { attendanceInfo, nextAttendance, seatAttendance } from '../lib/attendance';
 import DocumentCell from './DocumentCell';
 import WhatsappIcon from './WhatsappIcon';
 
@@ -39,7 +40,7 @@ export default function PassengerTable({
   destination,
   orderSource,
   onTogglePaid,
-  onToggleGoing,
+  onCycleAttendance,
   onToggleFlag,
   onRemove,
   onEdit,
@@ -74,29 +75,6 @@ export default function PassengerTable({
         helper.accessor('name', {
           header: 'Nome',
           cell: (info) => info.getValue() || '—',
-        }),
-        helper.accessor((row) => (row.is_cancelled ? 'Não vai' : 'Vai'), {
-          id: 'going',
-          header: 'Vai?',
-          enableSorting: false,
-          cell: (info) => {
-            const seat = info.row.original;
-            return (
-              <button
-                type="button"
-                className={`going-toggle going-toggle--${seat.is_cancelled ? 'dropped' : 'going'}`}
-                title={
-                  seat.is_cancelled
-                    ? `${seat.name} não vai. Toque para colocar de volta.`
-                    : `Toque se ${seat.name} não for mais viajar.`
-                }
-                onClick={() => onToggleGoing(seat)}
-              >
-                {seat.is_cancelled ? <UserX size={14} aria-hidden /> : <UserCheck size={14} aria-hidden />}
-                {seat.is_cancelled ? 'Não vai' : 'Vai'}
-              </button>
-            );
-          },
         }),
         helper.accessor((row) => row.doc_type || '', {
           id: 'docType',
@@ -152,6 +130,29 @@ export default function PassengerTable({
             );
           },
         }),
+        helper.accessor((row) => attendanceInfo(seatAttendance(row)).label, {
+          id: 'attendance',
+          header: 'Status',
+          enableSorting: false,
+          cell: (info) => {
+            const seat = info.row.original;
+            const current = attendanceInfo(seatAttendance(seat));
+            const next = attendanceInfo(nextAttendance(current.id));
+            const Icon = current.icon;
+            return (
+              <button
+                type="button"
+                className={`attendance-toggle attendance-toggle--${current.id}`}
+                title={`${seat.name}: ${current.label}. Toque para marcar ${next.label}.`}
+                aria-label={`${seat.name}: ${current.label}. Toque para marcar ${next.label}.`}
+                onClick={() => onCycleAttendance(seat)}
+              >
+                <Icon size={15} aria-hidden />
+                {current.short}
+              </button>
+            );
+          },
+        }),
         helper.display({
           id: 'flag',
           header: () => <Star size={14} aria-hidden />,
@@ -186,7 +187,7 @@ export default function PassengerTable({
                 ]
                   .filter(Boolean)
                   .join(' ')}
-                title={seat.is_cancelled ? 'Não entra na conta enquanto estiver marcado como não vai.' : undefined}
+                title={seat.is_cancelled ? 'Não entra na conta enquanto estiver Cancelado.' : undefined}
                 onClick={() => onTogglePaid(seat)}
               >
                 {seat.is_paid ? 'Pago' : 'Pendente'}
@@ -227,7 +228,7 @@ export default function PassengerTable({
           ),
         }),
       ]),
-    [order, shown, origin, destination, layout, onTogglePaid, onToggleGoing, onToggleFlag, onRemove, onEdit],
+    [order, shown, origin, destination, layout, onTogglePaid, onCycleAttendance, onToggleFlag, onRemove, onEdit],
   );
 
   useEffect(() => {
@@ -296,8 +297,8 @@ export default function PassengerTable({
                       className={
                         cell.column.id === 'payment'
                           ? 'payment-cell'
-                          : cell.column.id === 'going'
-                            ? 'going-cell'
+                          : cell.column.id === 'attendance'
+                            ? 'attendance-cell'
                             : ICON_COLUMNS.has(cell.column.id)
                               ? 'grid-table__icon'
                               : cell.column.id === 'number'

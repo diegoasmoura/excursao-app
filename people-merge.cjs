@@ -7,7 +7,14 @@ const { v4: uuidv4 } = require('uuid');
 
 const DOC_MIN = 6;
 const TEXT_FIELDS = ['phone', 'reference_point', 'reference_point_back'];
-const SEAT_FLAGS = ['is_paid', 'is_cancelled', 'is_flagged'];
+const SEAT_FLAGS = ['is_paid', 'is_cancelled', 'attendance', 'is_flagged'];
+// Ao juntar dois lugares da mesma viagem, fica o status mais forte dos dois.
+const ATTENDANCE_STRENGTH = ['cancelado', 'sem_resposta', 'reserva', 'confirmado'];
+
+function strongerAttendance(a, b) {
+  const rank = (value) => ATTENDANCE_STRENGTH.indexOf(value);
+  return rank(a) >= rank(b) ? a : b;
+}
 
 function fail(status, message) {
   const error = new Error(message);
@@ -182,11 +189,12 @@ async function mergePeople(q, keepId, removeId) {
     const flags = {
       is_paid: twin.is_paid || seat.is_paid ? 1 : 0,
       is_cancelled: twin.is_cancelled && seat.is_cancelled ? 1 : 0,
+      attendance: strongerAttendance(twin.attendance, seat.attendance),
       is_flagged: twin.is_flagged || seat.is_flagged ? 1 : 0,
     };
     await q.run('DELETE FROM passengers WHERE id = ?', [seat.id]);
-    await q.run('UPDATE passengers SET is_paid = ?, is_cancelled = ?, is_flagged = ? WHERE id = ?', [
-      flags.is_paid, flags.is_cancelled, flags.is_flagged, twin.id,
+    await q.run('UPDATE passengers SET is_paid = ?, is_cancelled = ?, attendance = ?, is_flagged = ? WHERE id = ?', [
+      flags.is_paid, flags.is_cancelled, flags.attendance, flags.is_flagged, twin.id,
     ]);
     // O pedido de lugar não se perde: quem fica herda o grupo, se não tinha um.
     const inherits = twin.group_id == null && seat.group_id != null;
@@ -241,6 +249,8 @@ async function undoMerge(q, mergeId) {
     const current = await q.get('SELECT * FROM passengers WHERE id = ?', [twin.id]);
     if (!trip || !current) continue; // a viagem ou o lugar saiu depois: não volta
     for (const flag of SEAT_FLAGS) {
+      // Junção antiga, de antes dos quatro status, não guardou o status: fica como está.
+      if (flags[flag] === undefined || twin[flag] === undefined) continue;
       if (current[flag] === flags[flag]) {
         await q.run(`UPDATE passengers SET ${flag} = ? WHERE id = ?`, [twin[flag], twin.id]);
       }
@@ -253,6 +263,10 @@ async function undoMerge(q, mergeId) {
       `INSERT INTO passengers (${seatColumns.join(', ')}) VALUES (${seatColumns.map(() => '?').join(', ')})`,
       seatColumns.map((column) => seat[column]),
     );
+    if (seat.attendance === undefined) {
+      // Lugar guardado antes dos quatro status: volta como era ("vai" = Confirmado).
+      await q.run('UPDATE passengers SET attendance = ? WHERE id = ?', [seat.is_cancelled ? 'cancelado' : 'confirmado', seat.id]);
+    }
     const going = await q.get(
       'SELECT COUNT(*) AS count FROM passengers WHERE trip_id = ? AND is_cancelled = 0',
       [trip.id],

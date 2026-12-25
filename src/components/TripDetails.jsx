@@ -4,6 +4,7 @@ import { useConfirm } from '../context/ConfirmContext';
 import { api } from '../lib/api';
 import { matchesSearch, placeKey, referenceForRoute, routeKey } from '../lib/format';
 import { formatPassengerPhone, inferDocType } from '../lib/passengerDisplay';
+import { nextAttendance, seatAttendance } from '../lib/attendance';
 import DocumentCell from './DocumentCell';
 import NotesEditor from './NotesEditor';
 import OccupancyMeter from './OccupancyMeter';
@@ -214,20 +215,20 @@ export default function TripDetails({
     setPassengers((list) => list.map((item) => (item.id === seat.id ? { ...item, is_paid: next } : item)));
   };
 
-  const toggleGoing = async (seat) => {
-    const next = !seat.is_cancelled;
-    const { error } = await api.setPassengerCancelled(seat.id, next);
+  const cycleAttendance = async (seat) => {
+    const next = nextAttendance(seatAttendance(seat));
+    const { error } = await api.setPassengerAttendance(seat.id, next);
     if (error) {
       showFeedback('warning', error.message);
       return;
     }
-    setPassengers((list) => list.map((item) => (item.id === seat.id ? { ...item, is_cancelled: next } : item)));
-    showFeedback(
-      'success',
-      next
-        ? `${seat.name} não vai nesta viagem. A vaga ficou livre.`
-        : `${seat.name} vai viajar de novo.`,
+    setPassengers((list) =>
+      list.map((item) =>
+        item.id === seat.id ? { ...item, attendance: next, is_cancelled: next === 'cancelado' } : item,
+      ),
     );
+    if (next === 'cancelado') showFeedback('success', `${seat.name} cancelou nesta viagem. A vaga ficou livre.`);
+    else if (seat.is_cancelled) showFeedback('success', `${seat.name} voltou para a viagem como Reserva.`);
   };
 
   const toggleFlag = async (seat) => {
@@ -309,6 +310,9 @@ export default function TripDetails({
   const going = passengers.filter((seat) => !seat.is_cancelled);
   const dropped = passengers.length - going.length;
   const paid = going.filter((seat) => seat.is_paid).length;
+  const confirmed = going.filter((seat) => seatAttendance(seat) === 'confirmado').length;
+  const reserved = going.filter((seat) => seatAttendance(seat) === 'reserva').length;
+  const noAnswer = going.filter((seat) => seatAttendance(seat) === 'sem_resposta').length;
 
   useEffect(() => {
     if (loading) return;
@@ -340,7 +344,22 @@ export default function TripDetails({
             />
           </div>
           <span>{paid} pagos</span>
-          {dropped > 0 && <span className="trip-toolbar__dropped">{dropped} não vão</span>}
+          <span className="trip-toolbar__status trip-toolbar__status--confirmado">
+            {confirmed} {confirmed === 1 ? 'confirmado' : 'confirmados'}
+          </span>
+          {reserved > 0 && (
+            <span className="trip-toolbar__status trip-toolbar__status--reserva">
+              {reserved} {reserved === 1 ? 'reserva' : 'reservas'}
+            </span>
+          )}
+          {noAnswer > 0 && (
+            <span className="trip-toolbar__status trip-toolbar__status--sem_resposta">{noAnswer} sem resposta</span>
+          )}
+          {dropped > 0 && (
+            <span className="trip-toolbar__dropped">
+              {dropped} {dropped === 1 ? 'cancelado' : 'cancelados'}
+            </span>
+          )}
         </div>
         <div className="trip-toolbar__actions">
           {cancelled ? (
@@ -462,17 +481,15 @@ export default function TripDetails({
               orderSource={passengers}
               highlightPersonId={highlightPersonId}
               onTogglePaid={togglePaid}
-              onToggleGoing={toggleGoing}
+              onCycleAttendance={cycleAttendance}
               onToggleFlag={toggleFlag}
               onRemove={removeSeat}
               onEdit={startEdit}
             />
-            {dropped > 0 && (
-              <p className="trip-people-note">
-                {dropped} {dropped === 1 ? 'pessoa está marcada' : 'pessoas estão marcadas'} como{' '}
-                <strong>não vai</strong>: fica na lista em cinza, mas não conta nas vagas nem no PDF.
-              </p>
-            )}
+            <p className="trip-people-note">
+              Toque no <strong>Status</strong> para trocar: Reserva, Confirmado, Sem resposta e Cancelado.
+              O PDF imprime só quem está <strong>Confirmado</strong>. Cancelado fica em cinza e libera a vaga.
+            </p>
           </>
         ) : null}
       </div>

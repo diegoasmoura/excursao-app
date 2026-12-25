@@ -14,7 +14,7 @@ Acesso: [https://excursao.questlyforms.com.br](https://excursao.questlyforms.com
 
 PWA: no iPhone, Compartilhar → Adicionar à Tela de Início. No Android, Instalar app (HTTPS do domínio público deixa instalar). No NAS o app sobe com Docker; os dados ficam em `data/database.sqlite` e não vão para o Git.
 
-Versão: o número em `package.json` sobe **em todo commit**. No computador a tela mostra `V1.10.2` (hoje). No celular não aparece. Correção = último número; função nova = do meio; mudança grande = o primeiro.
+Versão: o número em `package.json` sobe **em todo commit**. No computador a tela mostra `V1.11.0` (hoje). No celular não aparece. Correção = último número; função nova = do meio; mudança grande = o primeiro.
 
 O quadro ao lado da barra muda de cor por tela: Viagens (azul-cinza), Pessoas (areia), Referências (azul-claro), detalhe (sálvia), Ajustes (lavanda).
 
@@ -47,7 +47,7 @@ O quadro ao lado da barra muda de cor por tela: Viagens (azul-cinza), Pessoas (a
 ### Quem viaja junto
 
 - Painel na tela da viagem, entre a lista e as anotações. Junta quem tem o **mesmo telefone** ou o **mesmo documento** naquela viagem.
-- É **vivo**: quem entra, sai, marca **não vai** ou troca de telefone muda o quadro na hora. Usa sempre o nome, porque o N. da lista muda quando alguém desiste.
+- É **vivo**: quem entra, sai, marca **Cancelado** ou troca de telefone muda o quadro na hora. Usa sempre o nome, porque o N. da lista muda quando alguém desiste.
 - **Mudar** e **Novo grupo ou lugar** deixam juntar, separar e pedir lugar: na frente, no fundo, lado do motorista, lado contrário, janela, próximo ao banheiro e um recado de até 120 letras. Vale para um grupo ou para uma pessoa só.
 - O que o pai muda **vale mais** que a sugestão e fica só naquela viagem. Parente que chegar depois com o mesmo telefone entra no grupo dele. Quem foi separado não volta sozinho.
 - **Voltar à sugestão** apaga o que foi marcado.
@@ -77,7 +77,7 @@ O quadro ao lado da barra muda de cor por tela: Viagens (azul-cinza), Pessoas (a
 - Na lista: **UDI x Pira** (azul) e **Pira x UDI** (bege), na mesma linha. A mesma cor vale na coluna **Itinerário** de Referências, na **Ref.** da viagem e no rótulo do cadastro. No desktop a tabela cabe na tela. No celular, rola para o lado.
 - Nova pessoa e Editar: popup no centro. Com 2 letras no nome, até 8 cadastros (**Já cadastrada — escolher para usar**, bloco âmbar).
 - Editar atualiza em **todas** as viagens. Excluir tira da lista e de todas as viagens.
-- **Viagens** (número) abre o histórico. **Última** abre a viagem e destaca a pessoa. Lugar marcado como **não vai** não conta aqui.
+- **Viagens** (número) abre o histórico. **Última** abre a viagem e destaca a pessoa. Lugar marcado como **Cancelado** não conta aqui.
 - A lista da planilha entra com `docker compose exec app node scripts/import-people.cjs`. Só cadastro geral, sem duplicar.
 
 ### Nome repetido
@@ -95,7 +95,7 @@ O quadro ao lado da barra muda de cor por tela: Viagens (azul-cinza), Pessoas (a
 - O app **não junta nada sozinho**. O pai escolhe **Juntar**, **Não é a mesma pessoa** (o par não volta) ou **Pular**. Parentes com o CPF de outro são comuns.
 - Já vem marcado para ficar quem tem mais viagens; dá para trocar.
 - Ao juntar, as viagens passam para quem fica e os campos vazios são completados com os do outro. O nome é o de quem fica.
-- Os dois na mesma viagem viram **um lugar só**: **Pago** se um dos dois estava pago, e **vai** se um dos dois vai.
+- Os dois na mesma viagem viram **um lugar só**: **Pago** se um dos dois estava pago, e fica o status mais forte dos dois (Confirmado, depois Reserva, Sem resposta, Cancelado).
 - **Desfazer** separa de novo, nas 20 últimas junções. Se a vaga já foi ocupada, avisa e não desfaz.
 
 ### Documento já cadastrado
@@ -116,20 +116,18 @@ O quadro ao lado da barra muda de cor por tela: Viagens (azul-cinza), Pessoas (a
 
 - Busca filtra quem já está na viagem. Se não achar, oferece Colocar ou cadastrar.
 - Cadastro novo senta como **Pendente**. Tirar tira só desta viagem.
-- Colunas: N., Nome, **Vai?**, Tipo, Número, Ref. do itinerário da viagem, Telefone, **WhatsApp**, Pagamento, Editar, Tirar.
+- Colunas: N., Nome, Tipo, Número, Ref. do itinerário da viagem, Telefone, **WhatsApp**, **Status**, ★, Pagamento, Editar, Tirar.
 - Pagamento: Pago (verde) ou Pendente (âmbar). Sem valor. Não cabe mais gente que as vagas.
 
-### Não vai (passageiro que desistiu)
+### Status do passageiro (Reserva, Confirmado, Sem resposta, Cancelado)
 
-- **Vai?** marca que a pessoa **não vai mais** nesta viagem. É um toque, sem confirmação, e desfaz no mesmo botão.
-- A linha fica **cinza**, o nome **riscado**, o botão vira **Não vai** e o pagamento fica cinza.
-- Quem não vai **não conta**: sai das Vagas, da Lotação, dos Pagos, da numeração e do PDF. A **vaga fica livre** para outra pessoa.
-- A pessoa **não é apagada** e continua na lista geral. O lugar continua guardado, só marcado.
-- O N. numera só quem vai. Quem não vai fica com **—** mas mantém o lugar na ordem.
-- Voltar a viajar precisa de vaga livre. Sem vaga, avisa para aumentar as vagas.
-- Colocar de novo quem tinha desistido **reativa o mesmo lugar** e mantém o pagamento que já estava marcado.
-- No histórico da pessoa a linha fica cinza com o selo **Não foi** (ou **Viagem cancelada**) e não conta na coluna **Viagens**.
-- O topo da viagem mostra **Vagas x de y**, **n pagos** e, quando houver, **m não vão**.
+**Status** fica entre o WhatsApp e a estrela. Cada toque passa para o próximo, sem confirmação: **Reserva** → **Confirmado** → **Sem resposta** → **Cancelado** → Reserva de novo. Na tela aparece curto: `Reserva`, `Confirm.`, `S/ resp.`, `Cancel.`, com ícone e cor (cinza-azulado, azul, roxo, vermelho; nada de verde ou âmbar, que são Pago e Pendente). Passar o mouse mostra o nome inteiro e o próximo.
+
+- Quem entra na viagem começa como **Reserva**. Quem já estava antes da V1.11.0 como "vai" virou **Confirmado**; quem estava "não vai" virou **Cancelado**.
+- Reserva, Confirmado e Sem resposta **ocupam o lugar**: contam nas Vagas, na Lotação, nos Pagos e na numeração.
+- **Cancelado** é o antigo "não vai": linha **cinza**, nome **riscado**, pagamento cinza, **vaga livre**. Não conta em nada. A pessoa **não é apagada**; o N. fica **—** mas o lugar continua na ordem. Sair de Cancelado precisa de vaga livre.
+- O **PDF imprime só Confirmado**. O cabeçalho mostra quantas reservas e quantos sem resposta ficaram de fora.
+- O topo da viagem mostra quantos confirmados, reservas, sem resposta e cancelados.
 
 ## Popups e campos
 
@@ -152,8 +150,8 @@ O **voltar do celular** (e do navegador) fecha o popup aberto ou volta para a te
 - Pirapora: `#F1E0C8` / `#6B3A12`.
 - Data, Lotação, Pagos: `#F3F1EC`.
 - Pessoa destacada: `#F3E6CF`.
-- Linha cancelada ou **não vai**: `#E3E6EA` com texto `#6B7280`.
-- Selo Cancelada / Não vai / Não foi: `#FEE2E2` / `#991B1B`.
+- Linha cancelada ou **Cancelado**: `#E3E6EA` com texto `#6B7280`.
+- Selo Cancelada / Cancelado / Não foi: `#FEE2E2` / `#991B1B`.
 - Anotações: **Gravado** `#F0FDF4` / `#1F5B38`; **Falta gravar** `#FFFBEB` / `#92400E`.
 - Barra de "tem anotação" na lista: `#D97706`. Realce no texto: `#FDE68A`.
 - Cores de texto das anotações: marrom `#B45309`, verde `#1F5B38`, azul `#1A3F7A`.
@@ -172,7 +170,7 @@ O **voltar do celular** (e do navegador) fecha o popup aberto ou volta para a te
 - Criar ou alterar uma viagem não altera as outras.
 - Excluir viagem ou tirar assento não apaga pessoa.
 - Cancelar viagem não apaga nada: só muda o estado e a aba. **Voltar** desfaz.
-- Marcar **não vai** não tira a pessoa da viagem nem apaga o cadastro.
+- Marcar **Cancelado** não tira a pessoa da viagem nem apaga o cadastro.
 - Anotações são de cada viagem. Não aparecem em nenhuma outra tela. No PDF só entram se **Anotações** estiver marcado, e saem com a formatação da tela.
 - Cadastro repetido só **avisa**. O app só junta quando o pai toca em **Juntar**, e dá para desfazer.
 - Não há preço. Ajustes só grava o WhatsApp da lista. O botão de cada passageiro usa o telefone do cadastro.

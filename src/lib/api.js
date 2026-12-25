@@ -74,10 +74,10 @@ export const api = {
       method: 'PATCH',
       body: JSON.stringify({ is_paid: isPaid }),
     }),
-  setPassengerCancelled: (id, isCancelled) =>
-    request(`/api/passengers/${id}/cancel`, {
+  setPassengerAttendance: (id, attendance) =>
+    request(`/api/passengers/${id}/attendance`, {
       method: 'PATCH',
-      body: JSON.stringify({ is_cancelled: isCancelled }),
+      body: JSON.stringify({ attendance }),
     }),
   setPassengerFlagged: (id, isFlagged) =>
     request(`/api/passengers/${id}/flag`, {

@@ -989,35 +989,80 @@ html[data-layout='desktop'] .nav-label--long {
   color: #b45309;
 }
 
-/* Botão que marca se a pessoa vai ou não vai na viagem. */
-.grid-table .going-toggle {
+/*
+ * Status do lugar: Reserva → Confirmado → Sem resposta → Cancelado.
+ * Nada de verde nem âmbar, que já são Pago e Pendente.
+ */
+.grid-table .attendance-toggle {
   display: inline-flex;
   align-items: center;
-  justify-content: center;
-  gap: 4px;
+  justify-content: flex-start;
+  gap: 5px;
   width: auto;
+  min-width: 112px;
   min-height: 28px;
   height: 28px;
   padding: 0 10px;
-  border: 1px solid var(--color-border);
-  background: #fff;
+  border: 1px solid transparent;
   cursor: pointer;
   font-family: var(--font-body);
   font-size: 16px;
   font-weight: 700;
   line-height: 1;
   white-space: nowrap;
-  color: var(--color-primary);
 }
 
-.grid-table .going-toggle--dropped {
+.grid-table .attendance-toggle--reserva {
+  border-color: #CBD5E1;
+  background: #F1F5F9;
+  color: #334155;
+}
+
+.grid-table .attendance-toggle--confirmado {
+  border-color: #93C5FD;
+  background: #DBEAFE;
+  color: #1E3A8A;
+}
+
+.grid-table .attendance-toggle--sem_resposta {
+  border-color: #C4B5FD;
+  background: #EDE9FE;
+  color: #5B21B6;
+}
+
+.grid-table .attendance-toggle--cancelado {
   border-color: #FCA5A5;
   background: #FEE2E2;
   color: #991B1B;
 }
 
-.grid-table td.going-cell {
+.grid-table td.attendance-cell {
   padding: 6px 10px;
+}
+
+/* Contagem por status no topo da viagem, nas mesmas cores do botão. */
+.trip-toolbar__status {
+  padding: 2px 8px;
+  border: 1px solid transparent;
+  font-weight: 700;
+}
+
+.trip-toolbar__status--reserva {
+  border-color: #CBD5E1;
+  background: #F1F5F9;
+  color: #334155;
+}
+
+.trip-toolbar__status--confirmado {
+  border-color: #93C5FD;
+  background: #DBEAFE;
+  color: #1E3A8A;
+}
+
+.trip-toolbar__status--sem_resposta {
+  border-color: #C4B5FD;
+  background: #EDE9FE;
+  color: #5B21B6;
 }
 
 .grid-table .payment-toggle.payment-toggle--off {
@@ -1898,7 +1943,7 @@ html[data-layout='mobile'] .trip-toolbar__actions .btn {
   font-size: 17px;
 }
 
-html[data-layout='mobile'] .grid-table .going-toggle,
+html[data-layout='mobile'] .grid-table .attendance-toggle,
 html[data-layout='mobile'] .grid-table .payment-toggle {
   min-height: 40px;
   height: 40px;
@@ -2159,7 +2204,8 @@ html[data-layout='mobile'] .passengers-table th,
 html[data-layout='mobile'] .passengers-table td,
 html[data-layout='mobile'] .passengers-table th.grid-table__icon,
 html[data-layout='mobile'] .passengers-table td.grid-table__icon,
-html[data-layout='mobile'] .passengers-table td.payment-cell {
+html[data-layout='mobile'] .passengers-table td.payment-cell,
+html[data-layout='mobile'] .passengers-table td.attendance-cell {
   width: auto;
   padding: 6px 10px;
   white-space: nowrap;
