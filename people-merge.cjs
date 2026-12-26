@@ -264,8 +264,8 @@ async function undoMerge(q, mergeId) {
       seatColumns.map((column) => seat[column]),
     );
     if (seat.attendance === undefined) {
-      // Lugar guardado antes dos quatro status: volta como era ("vai" = Confirmado).
-      await q.run('UPDATE passengers SET attendance = ? WHERE id = ?', [seat.is_cancelled ? 'cancelado' : 'confirmado', seat.id]);
+      // Lugar guardado antes dos quatro status: volta como era ("vai" = Reserva).
+      await q.run('UPDATE passengers SET attendance = ? WHERE id = ?', [seat.is_cancelled ? 'cancelado' : 'reserva', seat.id]);
     }
     const going = await q.get(
       'SELECT COUNT(*) AS count FROM passengers WHERE trip_id = ? AND is_cancelled = 0',

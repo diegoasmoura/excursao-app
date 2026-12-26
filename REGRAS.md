@@ -14,7 +14,7 @@ Acesso: [https://excursao.questlyforms.com.br](https://excursao.questlyforms.com
 
 PWA: no iPhone, Compartilhar → Adicionar à Tela de Início. No Android, Instalar app (HTTPS do domínio público deixa instalar). No NAS o app sobe com Docker; os dados ficam em `data/database.sqlite` e não vão para o Git.
 
-Versão: o número em `package.json` sobe **em todo commit**. No computador a tela mostra `V1.11.0` (hoje). No celular não aparece. Correção = último número; função nova = do meio; mudança grande = o primeiro.
+Versão: o número em `package.json` sobe **em todo commit**. No computador a tela mostra `V1.15.1` (hoje). No celular não aparece. Correção = último número; função nova = do meio; mudança grande = o primeiro.
 
 O quadro ao lado da barra muda de cor por tela: Viagens (azul-cinza), Pessoas (areia), Referências (azul-claro), detalhe (sálvia), Ajustes (lavanda).
 
@@ -121,13 +121,15 @@ O quadro ao lado da barra muda de cor por tela: Viagens (azul-cinza), Pessoas (a
 
 ### Status do passageiro (Reserva, Confirmado, Sem resposta, Cancelado)
 
-**Status** fica entre o WhatsApp e a estrela. Cada toque passa para o próximo, sem confirmação: **Reserva** → **Confirmado** → **Sem resposta** → **Cancelado** → Reserva de novo. Na tela aparece curto: `Reserva`, `Confirm.`, `S/ resp.`, `Cancel.`, com ícone e cor (cinza-azulado, azul, roxo, vermelho; nada de verde ou âmbar, que são Pago e Pendente). Passar o mouse mostra o nome inteiro e o próximo.
+**Status** fica entre o WhatsApp e a estrela. Tocar abre um popup com o nome, o **N.** e o **telefone** da pessoa e as quatro opções: **Reserva**, **Confirmado**, **Sem resposta**, **Cancelado** (a atual vem marcada). Tocar numa opção só **marca**; a mudança acontece no **Salvar**, que fica apagado enquanto nada mudou. **Pagamento** abre o mesmo tipo de popup com **Pago** e **Pendente**. **Cancelar**, fechar a janela ou o voltar do celular não mudam nada, então um toque sem querer não altera ninguém. Na tela aparece curto: `Res.`, `Conf.`, `S/R`, `Canc.`, com ícone e cor (cinza-azulado, azul, roxo, vermelho; nada de verde ou âmbar, que são Pago e Pendente). Passar o mouse mostra o nome inteiro e o próximo.
 
-- Quem entra na viagem começa como **Reserva**. Quem já estava antes da V1.11.0 como "vai" virou **Confirmado**; quem estava "não vai" virou **Cancelado**.
+- Quem entra na viagem começa como **Reserva**. Quem já estava antes da V1.11.0 como "vai" virou **Reserva** (o pai confirma um por um); quem estava "não vai" virou **Cancelado**.
 - Reserva, Confirmado e Sem resposta **ocupam o lugar**: contam nas Vagas, na Lotação, nos Pagos e na numeração.
 - **Cancelado** é o antigo "não vai": linha **cinza**, nome **riscado**, pagamento cinza, **vaga livre**. Não conta em nada. A pessoa **não é apagada**; o N. fica **—** mas o lugar continua na ordem. Sair de Cancelado precisa de vaga livre.
+- **Mesmo telefone**: se outras linhas da viagem têm o mesmo telefone (família), o popup de Status mostra embaixo das opções **"Mudar também"**, com cada pessoa (N., nome, status atual) e uma caixinha **desmarcada**. Só muda quem for marcado, e só no Salvar. O telefone é comparado só pelos dígitos, sem o 55; telefone vazio ou curto não junta ninguém.
+- **WhatsApp** do passageiro abre um popup (nome, N., telefone e quem mais usa o número) com **Pedir confirmação** ou **Conversa livre**, e **Cancelar** / **Abrir WhatsApp**. O pedido de confirmação não cita nome (o número pode ser de uma família), traz trajeto e data em negrito, no máximo um emoji, e sorteia uma de três versões para não parecer robô. A saudação segue a hora. O texto só abre pronto; o pai envia.
 - O **PDF imprime só Confirmado**. O cabeçalho mostra quantas reservas e quantos sem resposta ficaram de fora.
-- O topo da viagem mostra quantos confirmados, reservas, sem resposta e cancelados.
+- O topo da viagem mostra quantos confirmados, reservas, sem resposta e cancelados. Sempre abreviados e com largura fixa (`3 Conf.`, `17 Res.`, `0 S/R`, `1 Canc.`), para a tela não se mexer ao trocar um status; no celular ficam numa linha só. Segurar mostra por extenso.
 
 ## Popups e campos
 

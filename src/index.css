@@ -998,8 +998,8 @@ html[data-layout='desktop'] .nav-label--long {
   align-items: center;
   justify-content: flex-start;
   gap: 5px;
-  width: auto;
-  min-width: 112px;
+  /* Largura fixa: trocar a etiqueta não mexe na largura da coluna. */
+  width: 94px;
   min-height: 28px;
   height: 28px;
   padding: 0 10px;
@@ -1040,7 +1040,67 @@ html[data-layout='desktop'] .nav-label--long {
   padding: 6px 10px;
 }
 
+/* Aviso da viagem flutua embaixo da tela, sem empurrar a tabela. */
+.trip-feedback-toast {
+  position: fixed;
+  left: 50%;
+  bottom: 24px;
+  z-index: 60;
+  transform: translateX(-50%);
+  width: max-content;
+  max-width: calc(100vw - 32px);
+  margin: 0;
+  box-shadow: 0 6px 20px rgba(15, 23, 42, 0.18);
+}
+
 /* Contagem por status no topo da viagem, nas mesmas cores do botão. */
+.trip-toolbar__statuses {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+/* Largura fixa e números do mesmo tamanho: 9 → 10 não empurra nada. */
+.trip-toolbar__meta {
+  font-variant-numeric: tabular-nums;
+}
+
+.trip-toolbar__paid {
+  display: inline-block;
+  min-width: 5.2em;
+}
+
+.trip-toolbar__status {
+  display: inline-block;
+  width: 92px;
+  text-align: center;
+  white-space: nowrap;
+}
+
+html[data-layout='mobile'] .trip-toolbar__statuses {
+  flex-wrap: nowrap;
+  width: 100%;
+  gap: 6px;
+}
+
+html[data-layout='mobile'] .trip-toolbar__status {
+  flex: 1 1 0;
+  width: auto;
+  min-width: 0;
+  padding: 2px 4px;
+  font-size: 15px;
+  text-align: center;
+  white-space: nowrap;
+}
+
+
+.trip-toolbar__status--cancelado {
+  border-color: #FCA5A5;
+  background: #FEE2E2;
+  color: #991B1B;
+}
+
 .trip-toolbar__status {
   padding: 2px 8px;
   border: 1px solid transparent;
@@ -3145,4 +3205,159 @@ html[data-layout='mobile'] .trips-table {
   html[data-layout] .notes-field__input {
     max-height: max(170px, 36svh);
   }
+}
+
+/*
+ * Popup de Status e de Pagamento: mostra quem é (nome, N., telefone).
+ * Tocar numa opção só marca; muda no Salvar. Cancelar e Salvar ficam na barra padrão.
+ */
+.seat-dialog {
+  width: min(420px, 100%);
+}
+
+.seat-dialog__who {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: 4px 0 14px;
+  padding: 10px 12px;
+  border: 1px solid var(--color-border);
+  background: #F8FAFC;
+  font-size: 16px;
+  font-variant-numeric: tabular-nums;
+}
+
+.seat-dialog__name {
+  font-size: 18px;
+}
+
+.seat-dialog__choices {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.seat-choice {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 52px;
+  padding: 0 14px;
+  border: 2px solid transparent;
+  font-size: 18px;
+  font-weight: 700;
+  cursor: pointer;
+  user-select: none;
+}
+
+/* O rádio de verdade fica escondido; a bolinha desenhada mostra a escolha. */
+.seat-choice input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.seat-choice__dot {
+  flex: none;
+  width: 22px;
+  height: 22px;
+  border: 2px solid currentColor;
+  border-radius: 50%;
+  background: #fff;
+}
+
+.seat-choice.is-checked .seat-choice__dot {
+  box-shadow: inset 0 0 0 4px #fff;
+  background: currentColor;
+}
+
+.seat-choice.is-checked {
+  border-color: currentColor;
+}
+
+.seat-choice input:focus-visible + .seat-choice__dot {
+  outline: 3px solid #2563EB;
+  outline-offset: 2px;
+}
+
+.seat-choice__tag {
+  margin-left: auto;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.seat-choice--reserva { background: #F1F5F9; color: #334155; }
+.seat-choice--confirmado { background: #DBEAFE; color: #1E3A8A; }
+.seat-choice--sem_resposta { background: #EDE9FE; color: #5B21B6; }
+.seat-choice--cancelado { background: #FEE2E2; color: #991B1B; }
+.seat-choice--paid { background: var(--color-paid-bg); color: var(--color-paid); }
+.seat-choice--pending { background: var(--color-pending-bg); color: var(--color-pending); }
+
+.seat-dialog__family {
+  margin: 16px 0 0;
+  padding: 0;
+  border: 1px solid var(--color-border);
+}
+
+.seat-dialog__family legend {
+  padding: 0 6px;
+  margin-left: 8px;
+  font-size: 15px;
+}
+
+.seat-dialog__family-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 48px;
+  padding: 6px 12px;
+  font-size: 16px;
+  cursor: pointer;
+}
+
+.seat-dialog__family-row + .seat-dialog__family-row {
+  border-top: 1px solid var(--color-border);
+}
+
+.seat-dialog__family-row input {
+  width: 22px;
+  height: 22px;
+  flex: none;
+}
+
+.seat-dialog__family-number {
+  min-width: 3.2em;
+  color: var(--color-gray-dark);
+  font-variant-numeric: tabular-nums;
+}
+
+.seat-dialog__family-name {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.seat-dialog__family-status {
+  margin-left: auto;
+  color: var(--color-gray-dark);
+  font-size: 14px;
+}
+
+/* Opção com explicação embaixo (popup do WhatsApp). */
+.seat-choice__text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 8px 0;
+}
+
+.seat-choice__text small {
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.seat-dialog__note {
+  margin: 0 0 12px;
+  font-size: 15px;
 }

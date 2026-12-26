@@ -533,12 +533,75 @@ function whatsappGreeting(now = new Date()) {
   return 'Boa noite, Cumpadre.';
 }
 
-export function passengerWhatsappUrl(phone, { inBrowser = false } = {}) {
+export function passengerWhatsappUrl(phone, { inBrowser = false, text = '' } = {}) {
   const digits = String(phone || '').replace(/\D/g, '');
   if (digits.length < 10) return '';
   const full = digits.length <= 11 ? `55${digits}` : digits;
-  if (inBrowser) return `https://web.whatsapp.com/send?phone=${full}`;
-  return `https://wa.me/${full}`;
+  const message = text ? encodeURIComponent(text) : '';
+  if (inBrowser) return `https://web.whatsapp.com/send?phone=${full}${message ? `&text=${message}` : ''}`;
+  return `https://wa.me/${full}${message ? `?text=${message}` : ''}`;
+}
+
+function dayPeriod(now) {
+  const hour = now.getHours();
+  if (hour >= 5 && hour <= 11) return 'bom dia';
+  if (hour >= 12 && hour <= 17) return 'boa tarde';
+  return 'boa noite';
+}
+
+function capitalize(text) {
+  return text.charAt(0).toUpperCase() + text.slice(1);
+}
+
+/**
+ * Pedido de confirmação. Não cita nome: o mesmo número pode ser de duas ou mais pessoas.
+ * Sorteia uma de três versões para não parecer mensagem automática.
+ * Usa *negrito* do WhatsApp.
+ */
+export function confirmationMessage(trip, { now = new Date(), pick = Math.random() } = {}) {
+  const [y, m, d] = String(trip.trip_date || '').split('T')[0].split('-').map(Number);
+  const date = new Date(y, (m || 1) - 1, d || 1);
+  // Ano só se a viagem estiver longe (mais de 6 meses); janeiro visto em dezembro fica sem ano.
+  const otherYear = Boolean(y) && date - now > 183 * 24 * 60 * 60 * 1000;
+  const weekday = date.toLocaleDateString('pt-BR', { weekday: 'long' });
+  const weekdayShort = weekday.split('-')[0];
+  const dayMonth = date.toLocaleDateString('pt-BR', { day: 'numeric', month: 'long', ...(otherYear ? { year: 'numeric' } : {}) });
+  const ddmm = `${String(d).padStart(2, '0')}/${String(m).padStart(2, '0')}${otherYear ? `/${y}` : ''}`;
+  const from = displayPlace(trip.origin);
+  const to = displayPlace(trip.destination);
+  const period = dayPeriod(now);
+
+  // No máximo um emoji por versão; negrito só no trajeto e na data.
+  const versions = [
+    [
+      `${capitalize(period)}! Tudo bem? 😊`,
+      '',
+      'Passando para confirmar a reserva da excursão:',
+      '',
+      `*${from} → ${to}*`,
+      `*${weekday}, ${dayMonth}*`,
+      '',
+      'Podemos confirmar a viagem? Se mudou alguma coisa, é só me avisar.',
+    ],
+    [
+      `${capitalize(period)}! Tudo certo por aí?`,
+      '',
+      'Estou organizando a lista da viagem e queria confirmar com você:',
+      '',
+      `*${ddmm}, ${weekday}*`,
+      `Saindo de *${from}* para *${to}*`,
+      '',
+      'Posso deixar a reserva confirmada? Fico no aguardo. 👍',
+    ],
+    [
+      `Olá, ${period}!`,
+      '',
+      `Estou fechando a lista da excursão *${from} → ${to}* do dia *${dayMonth} (${weekdayShort})*.`,
+      '',
+      'A reserva continua de pé? Quando puder, me dá um retorno pra eu deixar tudo certinho. Obrigado!',
+    ],
+  ];
+  return versions[Math.min(versions.length - 1, Math.floor(pick * versions.length))].join('\n');
 }
 
 export function tripWhatsappUrl(phone, trip, { inBrowser = false } = {}) {

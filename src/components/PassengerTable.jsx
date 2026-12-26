@@ -12,7 +12,7 @@ import { useLayout } from '../context/LayoutContext';
 import { formatPassengerPhone } from '../lib/passengerDisplay';
 import { referenceForRoute, routeKey } from '../lib/format';
 import { passengerWhatsappUrl } from '../lib/tripPdf';
-import { attendanceInfo, nextAttendance, seatAttendance } from '../lib/attendance';
+import { attendanceInfo, seatAttendance } from '../lib/attendance';
 import DocumentCell from './DocumentCell';
 import WhatsappIcon from './WhatsappIcon';
 
@@ -41,6 +41,7 @@ export default function PassengerTable({
   orderSource,
   onTogglePaid,
   onCycleAttendance,
+  onOpenWhatsapp,
   onToggleFlag,
   onRemove,
   onEdit,
@@ -120,9 +121,7 @@ export default function PassengerTable({
                 aria-label={url ? `WhatsApp de ${seat.name}` : 'Sem telefone'}
                 disabled={!url}
                 onClick={() => {
-                  if (!url) return;
-                  const chat = window.open(url, '_blank');
-                  if (!chat) window.location.assign(url);
+                  if (url) onOpenWhatsapp(seat);
                 }}
               >
                 <WhatsappIcon />
@@ -137,14 +136,13 @@ export default function PassengerTable({
           cell: (info) => {
             const seat = info.row.original;
             const current = attendanceInfo(seatAttendance(seat));
-            const next = attendanceInfo(nextAttendance(current.id));
             const Icon = current.icon;
             return (
               <button
                 type="button"
                 className={`attendance-toggle attendance-toggle--${current.id}`}
-                title={`${seat.name}: ${current.label}. Toque para marcar ${next.label}.`}
-                aria-label={`${seat.name}: ${current.label}. Toque para marcar ${next.label}.`}
+                title={`${seat.name}: ${current.label}. Toque para escolher.`}
+                aria-label={`${seat.name}: ${current.label}. Toque para escolher.`}
                 onClick={() => onCycleAttendance(seat)}
               >
                 <Icon size={15} aria-hidden />
@@ -228,7 +226,7 @@ export default function PassengerTable({
           ),
         }),
       ]),
-    [order, shown, origin, destination, layout, onTogglePaid, onCycleAttendance, onToggleFlag, onRemove, onEdit],
+    [order, shown, origin, destination, layout, onTogglePaid, onCycleAttendance, onOpenWhatsapp, onToggleFlag, onRemove, onEdit],
   );
 
   useEffect(() => {

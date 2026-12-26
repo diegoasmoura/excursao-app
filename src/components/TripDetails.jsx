@@ -4,11 +4,14 @@ import { useConfirm } from '../context/ConfirmContext';
 import { api } from '../lib/api';
 import { matchesSearch, placeKey, referenceForRoute, routeKey } from '../lib/format';
 import { formatPassengerPhone, inferDocType } from '../lib/passengerDisplay';
-import { nextAttendance, seatAttendance } from '../lib/attendance';
+import { attendanceInfo, seatAttendance } from '../lib/attendance';
 import DocumentCell from './DocumentCell';
 import NotesEditor from './NotesEditor';
 import OccupancyMeter from './OccupancyMeter';
 import PassengerTable from './PassengerTable';
+import { PaymentDialog, StatusDialog, WhatsappDialog } from './SeatDialogs';
+import { useLayout } from '../context/LayoutContext';
+import { confirmationMessage, passengerWhatsappUrl } from '../lib/tripPdf';
 import DialogPortal from './DialogPortal';
 import PersonForm, { emptyPersonForm } from './PersonForm';
 import TravelGroups from './TravelGroups';
@@ -205,8 +208,25 @@ export default function TripDetails({
     showFeedback('success', 'Pessoa cadastrada e colocada nesta viagem.');
   };
 
-  const togglePaid = async (seat) => {
-    const next = !seat.is_paid;
+  // Status e Pagamento abrem um popup: um toque sem querer não muda nada.
+  const [statusDialog, setStatusDialog] = useState(null);
+  const [paymentDialog, setPaymentDialog] = useState(null);
+  const [whatsappDialog, setWhatsappDialog] = useState(null);
+  const layout = useLayout();
+
+  const openWhatsapp = (seat, mode) => {
+    setWhatsappDialog(null);
+    const url = passengerWhatsappUrl(seat.phone, {
+      inBrowser: layout === 'desktop',
+      text: mode === 'confirm' ? confirmationMessage(current) : '',
+    });
+    if (!url) return;
+    const chat = window.open(url, '_blank');
+    if (!chat) window.location.assign(url);
+  };
+
+  const setPaid = async (seat, next) => {
+    setPaymentDialog(null);
     const { error } = await api.setPassengerPayment(seat.id, next);
     if (error) {
       showFeedback('warning', error.message);
@@ -215,20 +235,34 @@ export default function TripDetails({
     setPassengers((list) => list.map((item) => (item.id === seat.id ? { ...item, is_paid: next } : item)));
   };
 
-  const cycleAttendance = async (seat) => {
-    const next = nextAttendance(seatAttendance(seat));
-    const { error } = await api.setPassengerAttendance(seat.id, next);
-    if (error) {
-      showFeedback('warning', error.message);
-      return;
-    }
-    setPassengers((list) =>
+  // A tela muda na hora e os pedidos ao servidor vão em fila, um por vez.
+  const passengersRef = useRef(passengers);
+  passengersRef.current = passengers;
+  const attendanceQueue = useRef(Promise.resolve());
+
+  const setAttendance = (ids, value) => {
+    const change = (list) =>
       list.map((item) =>
-        item.id === seat.id ? { ...item, attendance: next, is_cancelled: next === 'cancelado' } : item,
-      ),
-    );
-    if (next === 'cancelado') showFeedback('success', `${seat.name} cancelou nesta viagem. A vaga ficou livre.`);
-    else if (seat.is_cancelled) showFeedback('success', `${seat.name} voltou para a viagem como Reserva.`);
+        ids.includes(item.id) ? { ...item, attendance: value, is_cancelled: value === 'cancelado' } : item,
+      );
+    setPassengers(change);
+    passengersRef.current = change(passengersRef.current);
+    for (const id of ids) {
+      attendanceQueue.current = attendanceQueue.current.then(async () => {
+        const { error } = await api.setPassengerAttendance(id, value);
+        if (!error) return;
+        showFeedback('warning', error.message);
+        // Deu errado: volta a lista para o que está no servidor.
+        const seats = await api.getPassengers(current.id);
+        if (!seats.error) setPassengers(seats.data ?? []);
+      });
+    }
+  };
+
+  const applyAttendance = (ids, value) => {
+    setStatusDialog(null);
+    setAttendance(ids, value);
+    if (ids.length > 1) showFeedback('success', `${ids.length} pessoas passaram para ${attendanceInfo(value).label}.`);
   };
 
   const toggleFlag = async (seat) => {
@@ -308,6 +342,18 @@ export default function TripDetails({
   };
 
   const going = passengers.filter((seat) => !seat.is_cancelled);
+  // N. de cada lugar, igual ao da tabela: só quem não está Cancelado é numerado.
+  const seatNumbers = useMemo(() => {
+    const map = {};
+    let count = 0;
+    for (const seat of passengers) {
+      if (!seat.is_cancelled) {
+        count += 1;
+        map[seat.id] = count;
+      }
+    }
+    return map;
+  }, [passengers]);
   const dropped = passengers.length - going.length;
   const paid = going.filter((seat) => seat.is_paid).length;
   const confirmed = going.filter((seat) => seatAttendance(seat) === 'confirmado').length;
@@ -343,23 +389,25 @@ export default function TripDetails({
               label={`Vagas ${going.length} de ${current.capacity}`}
             />
           </div>
-          <span>{paid} pagos</span>
-          <span className="trip-toolbar__status trip-toolbar__status--confirmado">
-            {confirmed} {confirmed === 1 ? 'confirmado' : 'confirmados'}
-          </span>
-          {reserved > 0 && (
-            <span className="trip-toolbar__status trip-toolbar__status--reserva">
-              {reserved} {reserved === 1 ? 'reserva' : 'reservas'}
-            </span>
-          )}
-          {noAnswer > 0 && (
-            <span className="trip-toolbar__status trip-toolbar__status--sem_resposta">{noAnswer} sem resposta</span>
-          )}
-          {dropped > 0 && (
-            <span className="trip-toolbar__dropped">
-              {dropped} {dropped === 1 ? 'cancelado' : 'cancelados'}
-            </span>
-          )}
+          <span className="trip-toolbar__paid">{paid} pagos</span>
+          {/* Os quatro sempre aparecem, mesmo com zero, para o topo não mudar de tamanho a cada toque.
+              Sempre abreviados e com largura fixa: trocar um status não mexe em nada na tela. */}
+          <div className="trip-toolbar__statuses">
+            {[
+              ['confirmado', confirmed, confirmed === 1 ? 'confirmado' : 'confirmados'],
+              ['reserva', reserved, reserved === 1 ? 'reserva' : 'reservas'],
+              ['sem_resposta', noAnswer, 'sem resposta'],
+              ['cancelado', dropped, dropped === 1 ? 'cancelado' : 'cancelados'],
+            ].map(([id, count, words]) => (
+              <span
+                key={id}
+                className={`trip-toolbar__status trip-toolbar__status--${id}`}
+                title={`${count} ${words}`}
+              >
+                {count} {attendanceInfo(id).short}
+              </span>
+            ))}
+          </div>
         </div>
         <div className="trip-toolbar__actions">
           {cancelled ? (
@@ -396,7 +444,10 @@ export default function TripDetails({
       )}
 
       {feedback && (
-        <div className={feedback.type === 'success' ? 'feedback-success' : 'feedback-warning'}>
+        <div
+          className={`trip-feedback-toast ${feedback.type === 'success' ? 'feedback-success' : 'feedback-warning'}`}
+          role="status"
+        >
           <strong>{feedback.text}</strong>
         </div>
       )}
@@ -480,19 +531,51 @@ export default function TripDetails({
               destination={current.destination}
               orderSource={passengers}
               highlightPersonId={highlightPersonId}
-              onTogglePaid={togglePaid}
-              onCycleAttendance={cycleAttendance}
+              onTogglePaid={(seat) => setPaymentDialog(seat.id)}
+              onCycleAttendance={(seat) => setStatusDialog(seat.id)}
+              onOpenWhatsapp={(seat) => setWhatsappDialog(seat.id)}
               onToggleFlag={toggleFlag}
               onRemove={removeSeat}
               onEdit={startEdit}
             />
             <p className="trip-people-note">
-              Toque no <strong>Status</strong> para trocar: Reserva, Confirmado, Sem resposta e Cancelado.
+              Toque no <strong>Status</strong> ou no <strong>Pagamento</strong> para escolher; nada muda sem confirmar.
               O PDF imprime só quem está <strong>Confirmado</strong>. Cancelado fica em cinza e libera a vaga.
             </p>
           </>
         ) : null}
       </div>
+
+      {statusDialog && passengers.some((seat) => seat.id === statusDialog) && (
+        <StatusDialog
+          seat={passengers.find((seat) => seat.id === statusDialog)}
+          number={seatNumbers[statusDialog]}
+          passengers={passengers}
+          numbers={seatNumbers}
+          onApply={applyAttendance}
+          onClose={() => setStatusDialog(null)}
+        />
+      )}
+
+      {paymentDialog && passengers.some((seat) => seat.id === paymentDialog) && (
+        <PaymentDialog
+          seat={passengers.find((seat) => seat.id === paymentDialog)}
+          number={seatNumbers[paymentDialog]}
+          onApply={(next) => setPaid(passengers.find((seat) => seat.id === paymentDialog), next)}
+          onClose={() => setPaymentDialog(null)}
+        />
+      )}
+
+      {whatsappDialog && passengers.some((seat) => seat.id === whatsappDialog) && (
+        <WhatsappDialog
+          seat={passengers.find((seat) => seat.id === whatsappDialog)}
+          number={seatNumbers[whatsappDialog]}
+          passengers={passengers}
+          numbers={seatNumbers}
+          onOpen={(mode) => openWhatsapp(passengers.find((seat) => seat.id === whatsappDialog), mode)}
+          onClose={() => setWhatsappDialog(null)}
+        />
+      )}
 
       {!loading && <TravelGroups tripId={current.id} passengers={passengers} onSeats={applyGroups} />}
 

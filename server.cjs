@@ -362,10 +362,9 @@ async function setupDatabase() {
     await run('ALTER TABLE passengers ADD COLUMN is_cancelled INTEGER NOT NULL DEFAULT 0');
   }
   if (!columns.some((column) => column.name === 'attendance')) {
-    // Quem já estava na viagem antes dos quatro status: "vai" vira Confirmado, "não vai" vira Cancelado.
-    // Assim o PDF, que só imprime Confirmado, continua saindo igual.
+    // Quem já estava na viagem antes dos quatro status: "vai" vira Reserva, "não vai" vira Cancelado.
     await run("ALTER TABLE passengers ADD COLUMN attendance TEXT NOT NULL DEFAULT 'reserva'");
-    await run("UPDATE passengers SET attendance = CASE WHEN is_cancelled = 1 THEN 'cancelado' ELSE 'confirmado' END");
+    await run("UPDATE passengers SET attendance = 'cancelado' WHERE is_cancelled = 1");
   }
   if (!columns.some((column) => column.name === 'is_flagged')) {
     await run('ALTER TABLE passengers ADD COLUMN is_flagged INTEGER NOT NULL DEFAULT 0');

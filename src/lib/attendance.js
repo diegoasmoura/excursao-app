@@ -6,10 +6,10 @@ import { CircleCheck, CircleX, Clock, PhoneMissed } from 'lucide-react';
  * Só Cancelado libera a vaga. Só Confirmado sai no PDF.
  */
 export const ATTENDANCE = [
-  { id: 'reserva', label: 'Reserva', short: 'Reserva', icon: Clock },
-  { id: 'confirmado', label: 'Confirmado', short: 'Confirm.', icon: CircleCheck },
-  { id: 'sem_resposta', label: 'Sem resposta', short: 'S/ resp.', icon: PhoneMissed },
-  { id: 'cancelado', label: 'Cancelado', short: 'Cancel.', icon: CircleX },
+  { id: 'reserva', label: 'Reserva', short: 'Res.', icon: Clock },
+  { id: 'confirmado', label: 'Confirmado', short: 'Conf.', icon: CircleCheck },
+  { id: 'sem_resposta', label: 'Sem resposta', short: 'S/R', icon: PhoneMissed },
+  { id: 'cancelado', label: 'Cancelado', short: 'Canc.', icon: CircleX },
 ];
 
 export function seatAttendance(seat) {
@@ -28,4 +28,16 @@ export function nextAttendance(id) {
 
 export function isConfirmed(seat) {
   return seatAttendance(seat) === 'confirmado';
+}
+
+/**
+ * Telefone para comparar: só dígitos, sem o 55 do Brasil e sem o 0 da operadora.
+ * Vazio quando é curto demais ou repetido (00000000), para não juntar quem não tem telefone.
+ */
+export function phoneKey(phone) {
+  let digits = String(phone || '').replace(/\D/g, '');
+  if (digits.length >= 12 && digits.startsWith('55')) digits = digits.slice(2);
+  digits = digits.replace(/^0+/, '');
+  if (digits.length < 10 || /^(.)\1*$/.test(digits)) return '';
+  return digits;
 }

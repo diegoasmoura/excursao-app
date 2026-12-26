@@ -19,6 +19,8 @@ export function ConfirmProvider({ children }) {
         confirmLabel: extra.confirmLabel || 'Confirmar',
         cancelLabel: extra.cancelLabel || 'Cancelar',
         danger: extra.danger !== false,
+        // Fechar no X, no Esc ou fora da janela devolve isto (padrão: false, igual a Cancelar).
+        dismissValue: 'dismissValue' in extra ? extra.dismissValue : false,
       });
     });
   }, []);
@@ -32,7 +34,7 @@ export function ConfirmProvider({ children }) {
   useEffect(() => {
     if (!dialog) return undefined;
     const onKey = (event) => {
-      if (event.key === 'Escape') close(false);
+      if (event.key === 'Escape') close(dialog.dismissValue);
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
@@ -42,8 +44,8 @@ export function ConfirmProvider({ children }) {
     <ConfirmContext.Provider value={confirm}>
       {children}
       {dialog && (
-        <DialogPortal onClose={() => close(false)}>
-        <div className="confirm-overlay" onClick={() => close(false)}>
+        <DialogPortal onClose={() => close(dialog.dismissValue)}>
+        <div className="confirm-overlay" onClick={() => close(dialog.dismissValue)}>
           <div
             className="confirm-dialog"
             role="alertdialog"
