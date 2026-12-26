@@ -14,7 +14,7 @@ Acesso: [https://excursao.questlyforms.com.br](https://excursao.questlyforms.com
 
 PWA: no iPhone, Compartilhar → Adicionar à Tela de Início. No Android, Instalar app (HTTPS do domínio público deixa instalar). No NAS o app sobe com Docker; os dados ficam em `data/database.sqlite` e não vão para o Git.
 
-Versão: o número em `package.json` sobe **em todo commit**. No computador a tela mostra `V1.15.1` (hoje). No celular não aparece. Correção = último número; função nova = do meio; mudança grande = o primeiro.
+Versão: o número em `package.json` sobe **em todo commit**. No computador a tela mostra `V1.15.2` (hoje). No celular não aparece. Correção = último número; função nova = do meio; mudança grande = o primeiro.
 
 O quadro ao lado da barra muda de cor por tela: Viagens (azul-cinza), Pessoas (areia), Referências (azul-claro), detalhe (sálvia), Ajustes (lavanda).
 
@@ -121,7 +121,7 @@ O quadro ao lado da barra muda de cor por tela: Viagens (azul-cinza), Pessoas (a
 
 ### Status do passageiro (Reserva, Confirmado, Sem resposta, Cancelado)
 
-**Status** fica entre o WhatsApp e a estrela. Tocar abre um popup com o nome, o **N.** e o **telefone** da pessoa e as quatro opções: **Reserva**, **Confirmado**, **Sem resposta**, **Cancelado** (a atual vem marcada). Tocar numa opção só **marca**; a mudança acontece no **Salvar**, que fica apagado enquanto nada mudou. **Pagamento** abre o mesmo tipo de popup com **Pago** e **Pendente**. **Cancelar**, fechar a janela ou o voltar do celular não mudam nada, então um toque sem querer não altera ninguém. Na tela aparece curto: `Res.`, `Conf.`, `S/R`, `Canc.`, com ícone e cor (cinza-azulado, azul, roxo, vermelho; nada de verde ou âmbar, que são Pago e Pendente). Passar o mouse mostra o nome inteiro e o próximo.
+**Status** fica entre o WhatsApp e a estrela. Tocar abre um popup com o nome, o **N.** e o **telefone** da pessoa e as quatro opções: **Reserva**, **Confirmado**, **Sem resposta**, **Cancelado** (a atual vem marcada). Tocar numa opção só **marca**; a mudança acontece no **Salvar**, que fica apagado enquanto nada mudou. **Pagamento** abre o mesmo tipo de popup com **Pago** e **Pendente**. **Cancelar**, fechar a janela ou o voltar do celular não mudam nada, então um toque sem querer não altera ninguém. Na tela aparece curto: `Res.`, `Conf.`, `S/R`, `Canc.`, com ícone e cor (cinza-azulado, azul, roxo, vermelho; nada de verde ou âmbar, que são Pago e Pendente). Passar o mouse mostra o nome inteiro.
 
 - Quem entra na viagem começa como **Reserva**. Quem já estava antes da V1.11.0 como "vai" virou **Reserva** (o pai confirma um por um); quem estava "não vai" virou **Cancelado**.
 - Reserva, Confirmado e Sem resposta **ocupam o lugar**: contam nas Vagas, na Lotação, nos Pagos e na numeração.
@@ -140,6 +140,9 @@ Tudo abre no centro, com fundo escuro. No celular o fundo fica **desfocado**.
 | Nova / alterar viagem | Data, Rota, Vagas |
 | Nova / editar pessoa | Nome; Telefone, Tipo e Número; ponto de Uberlândia → Pirapora e ponto de Pirapora → Uberlândia |
 | Histórico | Tabela de viagens |
+| Status do passageiro | Nome, N., telefone; Reserva, Confirmado, Sem resposta, Cancelado; "Mudar também" (mesmo telefone); Cancelar / Salvar |
+| Pagamento do passageiro | Nome, N., telefone; Pago, Pendente; Cancelar / Salvar |
+| WhatsApp do passageiro | Nome, N., telefone, quem usa o mesmo número; Pedir confirmação, Conversa livre; Cancelar / Abrir WhatsApp |
 | Excluir / tirar / cancelar viagem / voltar viagem / anotações sem gravar / Ajustes | Texto + ações |
 
 Cancelar, clique fora ou Esc fecha. O popup não passa da tela.
@@ -154,6 +157,7 @@ O **voltar do celular** (e do navegador) fecha o popup aberto ou volta para a te
 - Pessoa destacada: `#F3E6CF`.
 - Linha cancelada ou **Cancelado**: `#E3E6EA` com texto `#6B7280`.
 - Selo Cancelada / Cancelado / Não foi: `#FEE2E2` / `#991B1B`.
+- Status do passageiro: Reserva `#F1F5F9` / `#334155`; Confirmado `#DBEAFE` / `#1E3A8A`; Sem resposta `#EDE9FE` / `#5B21B6`; Cancelado `#FEE2E2` / `#991B1B`. Sem verde nem âmbar, que são Pago e Pendente.
 - Anotações: **Gravado** `#F0FDF4` / `#1F5B38`; **Falta gravar** `#FFFBEB` / `#92400E`.
 - Barra de "tem anotação" na lista: `#D97706`. Realce no texto: `#FDE68A`.
 - Cores de texto das anotações: marrom `#B45309`, verde `#1F5B38`, azul `#1A3F7A`.
@@ -162,10 +166,13 @@ O **voltar do celular** (e do navegador) fecha o popup aberto ou volta para a te
 ## WhatsApp
 
 - Ajustes grava **um** número. Esse número só serve para enviar a lista da viagem.
-- **Baixar** abre um popup para marcar as colunas do PDF (Número, Nome, Documento, Ref., Pagamento). A escolha fica lembrada. **Ref.** sai com o ponto do itinerário daquela viagem. Documento junta tipo e número. Sem Tipo e Telefone soltos. Sem quebra de linha.
+- **Baixar** abre um popup para marcar as colunas do PDF (Número, Nome, Documento, Ref., Pagamento). A escolha fica lembrada. **Ref.** sai com o ponto do itinerário daquela viagem. Documento junta tipo e número. Sem Tipo e Telefone soltos. Sem quebra de linha. Sai **só quem está Confirmado**.
 - **Abrir**, na lista de viagens, só abre o WhatsApp do número dos Ajustes. Não baixa o PDF.
 - Mensagem da lista: Bom dia / Boa tarde / Boa noite, Cumpadre; cita a viagem; Abraço. No computador abre o WhatsApp no navegador.
-- Na lista de pessoas da viagem, a coluna **WhatsApp** abre a conversa **daquela pessoa**, com o telefone do cadastro, sem texto pronto. Sem telefone válido, o botão fica desativado. No celular abre o app; no computador, o WhatsApp no navegador.
+- Na lista de pessoas da viagem, a coluna **WhatsApp** abre um **popup** antes de abrir a conversa **daquela pessoa** (telefone do cadastro). Mostra nome, N., telefone e quem mais usa o mesmo número, com duas opções e **Cancelar** / **Abrir WhatsApp** (só acende depois de escolher):
+  - **Pedir confirmação**: abre com a mensagem pronta. Não cita nome (o número pode ser de uma família). Traz trajeto e data em **negrito**, saudação pela hora (bom dia / boa tarde / boa noite), no máximo um emoji, e sorteia uma de **três versões** para não parecer robô. Sem ponto de embarque. O ano só aparece se a viagem estiver a mais de 6 meses. O pai pode editar antes de enviar.
+  - **Conversa livre**: abre a conversa em branco.
+- Sem telefone válido, o botão fica desativado. No celular abre o app; no computador, o WhatsApp no navegador.
 
 ## O que não muda sozinho
 

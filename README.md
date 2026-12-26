@@ -43,7 +43,7 @@ docker compose ps
 
 Tem que aparecer **Up**. Conferir log: `docker compose logs --tail 20`.
 
-No computador, na tela de Entrar e no menu, ao lado de Administração, aparece a versão (`V1.15.1`). No celular não aparece. O número fica em `package.json`. **Cada commit sobe essa versão** (correção `1.10.3`, função nova `1.11.0`, mudança grande `2.0.0`). Se mudou depois do update no NAS, o app novo entrou.
+No computador, na tela de Entrar e no menu, ao lado de Administração, aparece a versão (`V1.15.2`). No celular não aparece. O número fica em `package.json`. **Cada commit sobe essa versão** (correção `1.10.3`, função nova `1.11.0`, mudança grande `2.0.0`). Se mudou depois do update no NAS, o app novo entrou.
 
 Importar a lista de pessoas (360 cadastros, sem duplicar documento ou nome+telefone). Só entra na lista geral; não senta em viagem. Depois do build:
 
@@ -187,14 +187,14 @@ Aba ao lado de Pessoas, no mesmo formato da lista: busca, tabela e paginação. 
 ### Passageiro
 
 - Busca filtra quem já está sentado. Se não achar, oferece Colocar da lista geral ou cadastrar.
-- Cadastro novo entra como **Pendente**.
+- Cadastro novo entra como **Pendente** e **Reserva**.
 - Tirar tira só desta viagem. Colunas: N., Nome, Tipo, Número, Ref. do itinerário da viagem, Telefone, **WhatsApp**, **Status**, ★, Pagamento, Editar, Tirar.
 - Pagamento: **Pago** (verde) ou **Pendente** (âmbar). Sem reais.
 - Não cabe mais gente que as vagas.
 
 #### Status do passageiro (Reserva, Confirmado, Sem resposta, Cancelado)
 
-**Status** fica entre o WhatsApp e a estrela. Tocar abre um popup com o nome, o **N.** e o **telefone** da pessoa e as quatro opções: **Reserva**, **Confirmado**, **Sem resposta**, **Cancelado** (a atual vem marcada). Tocar numa opção só **marca**; a mudança acontece no **Salvar**, que fica apagado enquanto nada mudou. **Pagamento** abre o mesmo tipo de popup com **Pago** e **Pendente**. **Cancelar**, fechar a janela ou o voltar do celular não mudam nada, então um toque sem querer não altera ninguém. Na tela aparece curto: `Res.`, `Conf.`, `S/R`, `Canc.`, com ícone e cor (cinza-azulado, azul, roxo, vermelho; nada de verde ou âmbar, que são Pago e Pendente). Passar o mouse mostra o nome inteiro e o próximo.
+**Status** fica entre o WhatsApp e a estrela. Tocar abre um popup com o nome, o **N.** e o **telefone** da pessoa e as quatro opções: **Reserva**, **Confirmado**, **Sem resposta**, **Cancelado** (a atual vem marcada). Tocar numa opção só **marca**; a mudança acontece no **Salvar**, que fica apagado enquanto nada mudou. **Pagamento** abre o mesmo tipo de popup com **Pago** e **Pendente**. **Cancelar**, fechar a janela ou o voltar do celular não mudam nada, então um toque sem querer não altera ninguém. Na tela aparece curto: `Res.`, `Conf.`, `S/R`, `Canc.`, com ícone e cor (cinza-azulado, azul, roxo, vermelho; nada de verde ou âmbar, que são Pago e Pendente). Passar o mouse mostra o nome inteiro.
 
 - Quem entra na viagem começa como **Reserva**. Quem já estava antes da V1.11.0 como "vai" virou **Reserva** (o pai confirma um por um); quem estava "não vai" virou **Cancelado**.
 - Reserva, Confirmado e Sem resposta **ocupam o lugar**: contam nas Vagas, na Lotação, nos Pagos e na numeração.
@@ -210,6 +210,7 @@ Tudo abre no **centro**. No celular o fundo fica desfocado.
 
 - Nova / alterar viagem — Data, Rota, Vagas
 - Nova / editar pessoa — Nome, Telefone, Tipo, Número, ponto de Uberlândia → Pirapora e ponto de Pirapora → Uberlândia
+- Status, Pagamento e WhatsApp do passageiro — nome, N. e telefone no topo; escolher só marca; **Cancelar** / **Salvar** (ou **Abrir WhatsApp**) na barra de baixo
 - Histórico, excluir viagem, excluir pessoa, tirar da viagem, Ajustes (WhatsApp)
 
 Cancelar, clique fora ou Esc fecha.
@@ -217,10 +218,13 @@ Cancelar, clique fora ou Esc fecha.
 ### WhatsApp e PDF
 
 - Ajustes grava **um** número. Esse número só serve para enviar a lista da viagem.
-- **Baixar** abre um popup para marcar as colunas do PDF (Número, Nome, Documento, Ref., Pagamento). A escolha fica lembrada. **Ref.** sai com o ponto do itinerário daquela viagem. Documento junta tipo e número. Sem Tipo e Telefone soltos. Uma linha, sem quebra (`lista-25-09-2026-uberlandia-pirapora.pdf`). Quem está marcado como **Cancelado** fica de fora da lista impressa; o cabeçalho mostra quantos são.
+- **Baixar** abre um popup para marcar as colunas do PDF (Número, Nome, Documento, Ref., Pagamento). A escolha fica lembrada. **Ref.** sai com o ponto do itinerário daquela viagem. Documento junta tipo e número. Sem Tipo e Telefone soltos. Uma linha, sem quebra (`lista-25-09-2026-uberlandia-pirapora.pdf`). Sai **só quem está Confirmado**; o cabeçalho mostra quantas reservas e quantos sem resposta ficaram de fora. Com **Quem viaja junto** marcado, os grupos também só mostram confirmados.
 - **Abrir**, na lista de viagens, só abre o WhatsApp do número dos Ajustes. Não baixa o PDF.
 - Mensagem da lista: Bom dia / Boa tarde / Boa noite, Cumpadre; cita a viagem; Abraço. No computador abre o WhatsApp no navegador.
-- Na lista de pessoas da viagem, a coluna **WhatsApp** abre a conversa **daquela pessoa**, com o telefone do cadastro, sem texto pronto. Sem telefone válido, o botão fica desativado. No celular abre o app; no computador, o WhatsApp no navegador.
+- Na lista de pessoas da viagem, a coluna **WhatsApp** abre um **popup** antes de abrir a conversa **daquela pessoa** (telefone do cadastro). Mostra nome, N., telefone e quem mais usa o mesmo número, com duas opções e **Cancelar** / **Abrir WhatsApp** (só acende depois de escolher):
+  - **Pedir confirmação**: abre com a mensagem pronta. Não cita nome (o número pode ser de uma família). Traz trajeto e data em **negrito**, saudação pela hora (bom dia / boa tarde / boa noite), no máximo um emoji, e sorteia uma de **três versões** para não parecer robô. Sem ponto de embarque. O ano só aparece se a viagem estiver a mais de 6 meses. O pai pode editar antes de enviar.
+  - **Conversa livre**: abre a conversa em branco.
+- Sem telefone válido, o botão fica desativado. No celular abre o app; no computador, o WhatsApp no navegador.
 
 ### Cores das cidades
 
@@ -230,6 +234,7 @@ Cancelar, clique fora ou Esc fecha.
 - Pessoa destacada: `#F3E6CF`
 - Linha cancelada ou **Cancelado**: `#E3E6EA` com texto `#6B7280`
 - Selo Cancelada / Cancelado / Não foi: `#FEE2E2` / `#991B1B`
+- Status do passageiro: Reserva `#F1F5F9` / `#334155`; Confirmado `#DBEAFE` / `#1E3A8A`; Sem resposta `#EDE9FE` / `#5B21B6`; Cancelado `#FEE2E2` / `#991B1B`. Sem verde nem âmbar, que são Pago e Pendente
 - Anotações: **Gravado** `#F0FDF4` / `#1F5B38`; **Falta gravar** `#FFFBEB` / `#92400E`
 - Barra de "tem anotação" na lista: `#D97706`. Realce no texto: `#FDE68A`
 - Cores de texto das anotações: marrom `#B45309`, verde `#1F5B38`, azul `#1A3F7A`
@@ -259,8 +264,10 @@ Cancelar, clique fora ou Esc fecha.
 
 As colunas novas entram sozinhas na subida do servidor (`ALTER TABLE` no `setupDatabase`). Banco antigo não precisa de migração manual.
 
-`GET /api/trips` devolve `passenger_count`, `paid_count` e `dropped_count` — os dois primeiros já descontam quem marcou **Cancelado**.
+`GET /api/trips` devolve `passenger_count`, `paid_count` e `dropped_count` — os dois primeiros já descontam quem marcou **Cancelado** — e `confirmed_count`, `reserved_count`, `no_answer_count` (só de quem ocupa lugar).
 
 `GET /api/people` devolve `trip_count`, `last_trip_date` e `last_trip_id`, contando só lugares de quem vai.
 
-Rotas novas: `PATCH /api/trips/:id/cancel`, `PATCH /api/trips/:id/restore`, `PATCH /api/trips/:id/notes`, `PATCH /api/passengers/:id/cancel`.
+Rotas novas: `PATCH /api/trips/:id/cancel`, `PATCH /api/trips/:id/restore`, `PATCH /api/trips/:id/notes`, `PATCH /api/passengers/:id/attendance` (`{ attendance }`; sair de cancelado exige vaga). A antiga `PATCH /api/passengers/:id/cancel` ainda funciona (cancelar = `cancelado`, voltar = `reserva`) para tela velha aberta.
+
+Histórico de versões: [`CHANGELOG.md`](CHANGELOG.md).
