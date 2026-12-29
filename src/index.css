@@ -313,14 +313,25 @@ h1, h2, h3, h4, h5, h6 {
   color: #94A3B8;
 }
 
-.app-nav__brand .app-version,
-.login-card__brand .app-version {
+.app-nav__brand .app-version {
   display: none;
 }
 
-html[data-layout='desktop'] .app-nav__brand .app-version,
-html[data-layout='desktop'] .login-card__brand .app-version {
+.login-card__brand .app-version,
+html[data-layout='desktop'] .app-nav__brand .app-version {
   display: inline;
+}
+
+/* No celular (em pé ou deitado) o menu não tem a marca: a versão fica à direita do título Viagens. */
+.page-title__version {
+  margin-left: auto;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--color-gray-dark);
+}
+
+html[data-layout='desktop'] .page-title__version {
+  display: none;
 }
 
 .app-nav__tabs {

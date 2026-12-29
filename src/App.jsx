@@ -20,6 +20,7 @@ import { useFitPageSize } from './hooks/useFitPageSize';
 import { usePagedItems } from './hooks/usePagedItems';
 import { api } from './lib/api';
 import { navigate, navigateTo, setNavBack, startNav } from './lib/backNav';
+import { APP_VERSION } from './lib/appVersion';
 import { clearAuth, getStoredAuth } from './lib/auth';
 import { displayPlace, formatTripDate, formatTripDateShort, formatWeekdayShort, isUpcomingTrip, shortPlace, weekdayFromISO } from './lib/format';
 import { isEmptyNotes, notesPreview } from './lib/richText';
@@ -442,6 +443,7 @@ function App() {
               <h1 className="page-title">
                 <CalendarDays size={26} aria-hidden />
                 Viagens
+                <small className="page-title__version" aria-label={`Versão ${APP_VERSION}`}>{APP_VERSION}</small>
               </h1>
               <p>Crie uma viagem de cada vez: só a ida ou só a volta.</p>
             </div>

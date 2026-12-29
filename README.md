@@ -43,7 +43,7 @@ docker compose ps
 
 Tem que aparecer **Up**. Conferir log: `docker compose logs --tail 20`.
 
-No computador, na tela de Entrar e no menu, ao lado de Administração, aparece a versão (`V1.16.1`). No celular não aparece. O número fica em `package.json`. **Cada commit sobe essa versão** (correção `1.10.3`, função nova `1.11.0`, mudança grande `2.0.0`). Se mudou depois do update no NAS, o app novo entrou.
+A versão (`V1.16.2`) aparece na tela de Entrar e, no computador, no menu, ao lado de Administração. No celular fica no alto da tela **Viagens**, à direita do título, em letra pequena. O número fica em `package.json`. **Cada commit sobe essa versão** (correção `1.10.3`, função nova `1.11.0`, mudança grande `2.0.0`). Se mudou depois do update no NAS, o app novo entrou.
 
 Importar a lista de pessoas (360 cadastros, sem duplicar documento ou nome+telefone). Só entra na lista geral; não senta em viagem. Depois do build:
 

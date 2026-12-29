@@ -2,6 +2,10 @@
 
 O que mudou em cada versão, do mais novo para o mais antigo. As regras completas estão no [README](README.md) e em [REGRAS](REGRAS.md).
 
+## V1.16.2 — 29/12/2026
+
+- A versão do app aparece também no celular: no alto da tela **Viagens**, em letra pequena, e na tela de Entrar.
+
 ## V1.16.1 — 29/12/2026
 
 - Na tela da viagem, o quadro **Quem viaja junto** nasce recolhido, com a contagem de grupos, e abre no toque.
