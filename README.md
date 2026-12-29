@@ -43,7 +43,7 @@ docker compose ps
 
 Tem que aparecer **Up**. Conferir log: `docker compose logs --tail 20`.
 
-No computador, na tela de Entrar e no menu, ao lado de Administração, aparece a versão (`V1.16.0`). No celular não aparece. O número fica em `package.json`. **Cada commit sobe essa versão** (correção `1.10.3`, função nova `1.11.0`, mudança grande `2.0.0`). Se mudou depois do update no NAS, o app novo entrou.
+No computador, na tela de Entrar e no menu, ao lado de Administração, aparece a versão (`V1.16.1`). No celular não aparece. O número fica em `package.json`. **Cada commit sobe essa versão** (correção `1.10.3`, função nova `1.11.0`, mudança grande `2.0.0`). Se mudou depois do update no NAS, o app novo entrou.
 
 Importar a lista de pessoas (360 cadastros, sem duplicar documento ou nome+telefone). Só entra na lista geral; não senta em viagem. Depois do build:
 
@@ -112,6 +112,7 @@ A confirmação diz quantas pessoas vão, quantas pagas e quantas não vão. Can
 
 #### Quem viaja junto
 
+- O quadro nasce **recolhido**, só com o título e a contagem (`10 grupos`). Um toque abre ou fecha.
 - Painel na tela da viagem, entre a lista e as anotações. Junta quem tem o **mesmo telefone** ou o **mesmo documento** naquela viagem.
 - É **vivo**: quem entra, sai, marca **Cancelado** ou troca de telefone muda o quadro na hora. Usa sempre o nome, porque o N. da lista muda quando alguém desiste.
 - **Mudar** e **Novo grupo ou lugar** deixam juntar, separar e pedir lugar: na frente, no fundo, lado do motorista, lado contrário, janela, próximo ao banheiro e um recado de até 120 letras. Vale para um grupo ou para uma pessoa só.

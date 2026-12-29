@@ -2,6 +2,10 @@
 
 O que mudou em cada versão, do mais novo para o mais antigo. As regras completas estão no [README](README.md) e em [REGRAS](REGRAS.md).
 
+## V1.16.1 — 29/12/2026
+
+- Na tela da viagem, o quadro **Quem viaja junto** nasce recolhido, com a contagem de grupos, e abre no toque.
+
 ## V1.16.0 — 29/12/2026
 
 - O popup de baixar o PDF agora se chama **Baixar lista** e deixa escolher **Só confirmados** ou **Confirmados + Reservas**. A escolha fica lembrada.

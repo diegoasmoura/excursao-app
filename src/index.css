@@ -3175,6 +3175,56 @@ html[data-layout='mobile'] .trips-table {
 }
 
 /* Quem viaja junto */
+.travel-groups .travel-groups__title {
+  margin: 0;
+  font-size: 18px;
+}
+
+.travel-groups__toggle {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 48px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.travel-groups__toggle:focus-visible {
+  outline: 3px solid var(--color-primary);
+  outline-offset: 2px;
+}
+
+.travel-groups__toggle svg {
+  flex-shrink: 0;
+}
+
+.travel-groups__toggle small {
+  margin-left: auto;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--color-gray-dark);
+}
+
+.travel-groups__toggle[aria-expanded='true'] svg:last-child {
+  transform: rotate(180deg);
+}
+
+.travel-groups__body:not([hidden]) {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.travel-groups__body > .btn {
+  align-self: flex-start;
+}
+
 .travel-groups__list {
   margin: 0;
   padding: 0;

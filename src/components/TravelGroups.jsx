@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Pencil, Plus, Users } from 'lucide-react';
+import { ChevronDown, Pencil, Plus, Users } from 'lucide-react';
 import { api } from '../lib/api';
 import { matchesSearch } from '../lib/format';
 import { SEAT_TAGS, buildTravelGroups, seatWish, toggleTag } from '../lib/travelGroups';
@@ -129,10 +129,20 @@ function GroupDialog({ group, passengers, groups, saving, error, onClose, onSave
   );
 }
 
+function countLabel(groups) {
+  const together = groups.filter((group) => group.seats.length > 1).length;
+  const alone = groups.length - together;
+  return [
+    together > 0 && `${together} ${together === 1 ? 'grupo' : 'grupos'}`,
+    alone > 0 && `${alone} ${alone === 1 ? 'lugar' : 'lugares'}`,
+  ].filter(Boolean).join(' + ') || 'Nenhum';
+}
+
 /** Quadro vivo: refaz os grupos sempre que a lista de passageiros muda. */
 export default function TravelGroups({ tripId, passengers, onSeats }) {
   const [saved, setSaved] = useState(null);
   const [editing, setEditing] = useState(null);
+  const [expanded, setExpanded] = useState(false);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState(null);
 
@@ -185,11 +195,26 @@ export default function TravelGroups({ tripId, passengers, onSeats }) {
 
   return (
     <div className="panel trip-notes travel-groups">
-      <div className="trip-notes__head">
-        <h2>
+      <h2 className="travel-groups__title">
+        <button
+          type="button"
+          className="travel-groups__toggle"
+          aria-expanded={expanded}
+          aria-controls="travel-groups-body"
+          onClick={() => setExpanded((value) => !value)}
+        >
           <Users size={18} aria-hidden />
-          Quem viaja junto
-        </h2>
+          <span>Quem viaja junto</span>
+          <small>{saved ? countLabel(groups) : ''}</small>
+          <ChevronDown size={24} aria-hidden />
+        </button>
+      </h2>
+      {error && !editing && (
+        <div className="feedback-warning" role="alert">
+          <strong>{error}</strong>
+        </div>
+      )}
+      <div id="travel-groups-body" className="travel-groups__body" hidden={!expanded}>
         <button
           type="button"
           className="btn btn-secondary"
@@ -199,15 +224,9 @@ export default function TravelGroups({ tripId, passengers, onSeats }) {
           <Plus size={18} aria-hidden />
           Novo grupo ou lugar
         </button>
-      </div>
       <p className="trip-notes__hint">
         O app junta quem tem o mesmo telefone ou documento e se atualiza sozinho. O que você mudar fica valendo.
       </p>
-      {error && !editing && (
-        <div className="feedback-warning" role="alert">
-          <strong>{error}</strong>
-        </div>
-      )}
       {saved && groups.length === 0 && <p>Ninguém com telefone ou documento igual nesta viagem.</p>}
       {groups.length > 0 && (
         <ul className="travel-groups__list">
@@ -245,6 +264,7 @@ export default function TravelGroups({ tripId, passengers, onSeats }) {
           </button>
         </p>
       )}
+      </div>
       {editing && (
         <GroupDialog
           group={editing}
