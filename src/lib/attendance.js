@@ -3,7 +3,7 @@ import { CircleCheck, CircleX, Clock, PhoneMissed } from 'lucide-react';
 /**
  * Status do lugar na viagem, na ordem do toque:
  * Reserva → Confirmado → Sem resposta → Cancelado → Reserva.
- * Só Cancelado libera a vaga. Só Confirmado sai no PDF.
+ * Só Cancelado libera a vaga. No PDF sai Confirmado e, se o pai escolher, também Reserva.
  */
 export const ATTENDANCE = [
   { id: 'reserva', label: 'Reserva', short: 'Res.', icon: Clock },

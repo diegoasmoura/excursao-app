@@ -43,7 +43,7 @@ docker compose ps
 
 Tem que aparecer **Up**. Conferir log: `docker compose logs --tail 20`.
 
-No computador, na tela de Entrar e no menu, ao lado de Administração, aparece a versão (`V1.15.2`). No celular não aparece. O número fica em `package.json`. **Cada commit sobe essa versão** (correção `1.10.3`, função nova `1.11.0`, mudança grande `2.0.0`). Se mudou depois do update no NAS, o app novo entrou.
+No computador, na tela de Entrar e no menu, ao lado de Administração, aparece a versão (`V1.16.0`). No celular não aparece. O número fica em `package.json`. **Cada commit sobe essa versão** (correção `1.10.3`, função nova `1.11.0`, mudança grande `2.0.0`). Se mudou depois do update no NAS, o app novo entrou.
 
 Importar a lista de pessoas (360 cadastros, sem duplicar documento ou nome+telefone). Só entra na lista geral; não senta em viagem. Depois do build:
 
@@ -201,7 +201,7 @@ Aba ao lado de Pessoas, no mesmo formato da lista: busca, tabela e paginação. 
 - **Cancelado** é o antigo "não vai": linha **cinza**, nome **riscado**, pagamento cinza, **vaga livre**. Não conta em nada. A pessoa **não é apagada**; o N. fica **—** mas o lugar continua na ordem. Sair de Cancelado precisa de vaga livre.
 - **Mesmo telefone**: se outras linhas da viagem têm o mesmo telefone (família), o popup de Status mostra embaixo das opções **"Mudar também"**, com cada pessoa (N., nome, status atual) e uma caixinha **desmarcada**. Só muda quem for marcado, e só no Salvar. O telefone é comparado só pelos dígitos, sem o 55; telefone vazio ou curto não junta ninguém.
 - **WhatsApp** do passageiro abre um popup (nome, N., telefone e quem mais usa o número) com **Pedir confirmação** ou **Conversa livre**, e **Cancelar** / **Abrir WhatsApp**. O pedido de confirmação não cita nome (o número pode ser de uma família), traz trajeto e data em negrito, no máximo um emoji, e sorteia uma de três versões para não parecer robô. A saudação segue a hora. O texto só abre pronto; o pai envia.
-- O **PDF imprime só Confirmado**. O cabeçalho mostra quantas reservas e quantos sem resposta ficaram de fora.
+- O PDF imprime **Só confirmados** ou **Confirmados + Reservas**, conforme a escolha no popup Baixar lista. Sem resposta e Cancelado nunca saem. O cabeçalho mostra quantas reservas e quantos sem resposta há.
 - O topo da viagem mostra quantos confirmados, reservas, sem resposta e cancelados. Sempre abreviados e com largura fixa (`3 Conf.`, `17 Res.`, `0 S/R`, `1 Canc.`), para a tela não se mexer ao trocar um status; no celular ficam numa linha só. Segurar mostra por extenso.
 
 ### Popups
@@ -218,7 +218,7 @@ Cancelar, clique fora ou Esc fecha.
 ### WhatsApp e PDF
 
 - Ajustes grava **um** número. Esse número só serve para enviar a lista da viagem.
-- **Baixar** abre um popup para marcar as colunas do PDF (Número, Nome, Documento, Ref., Pagamento). A escolha fica lembrada. **Ref.** sai com o ponto do itinerário daquela viagem. Documento junta tipo e número. Sem Tipo e Telefone soltos. Uma linha, sem quebra (`lista-25-09-2026-uberlandia-pirapora.pdf`). Sai **só quem está Confirmado**; o cabeçalho mostra quantas reservas e quantos sem resposta ficaram de fora. Com **Quem viaja junto** marcado, os grupos também só mostram confirmados.
+- **Baixar** abre o popup **Baixar lista**: escolhe **Só confirmados** ou **Confirmados + Reservas** e, em **Colunas do PDF** (nasce fechado, abre no toque), marca as colunas (Número, Nome, Documento, Ref., Pagamento, Quem viaja junto, Anotações). As escolhas ficam lembradas. Com reservas, a coluna **Status** entra sozinha. **Ref.** sai com o ponto do itinerário daquela viagem. Documento junta tipo e número. Sem Tipo e Telefone soltos. Uma linha, sem quebra (`lista-25-09-2026-uberlandia-pirapora.pdf`). Com **Quem viaja junto** marcado, os grupos só mostram quem saiu na lista.
 - **Abrir**, na lista de viagens, só abre o WhatsApp do número dos Ajustes. Não baixa o PDF.
 - Mensagem da lista: Bom dia / Boa tarde / Boa noite, Cumpadre; cita a viagem; Abraço. No computador abre o WhatsApp no navegador.
 - Na lista de pessoas da viagem, a coluna **WhatsApp** abre um **popup** antes de abrir a conversa **daquela pessoa** (telefone do cadastro). Mostra nome, N., telefone e quem mais usa o mesmo número, com duas opções e **Cancelar** / **Abrir WhatsApp** (só acende depois de escolher):

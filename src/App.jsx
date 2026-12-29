@@ -643,8 +643,8 @@ function App() {
       {pdfTrip && (
         <PdfColumnsDialog
           onClose={() => setPdfTrip(null)}
-          onConfirm={async (columns) => {
-            await downloadTripPdf(pdfTrip, columns);
+          onConfirm={async (columns, options) => {
+            await downloadTripPdf(pdfTrip, columns, options);
           }}
         />
       )}

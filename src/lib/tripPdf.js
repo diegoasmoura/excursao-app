@@ -5,7 +5,7 @@ import { displayPlace, formatTripDate, formatTripDateLong, placeKey, referenceFo
 import { isEmptyNotes, notesToHtml } from './richText';
 import { maskDocument } from './passengerDisplay';
 import { buildTravelGroups, seatWish } from './travelGroups';
-import { seatAttendance } from './attendance';
+import { attendanceInfo, seatAttendance } from './attendance';
 
 const NAVY = [15, 23, 42];
 const HEADER = [30, 58, 95];
@@ -69,6 +69,15 @@ const PDF_COLUMNS = [
     value: (seat) => (seat.is_paid ? 'Pago' : 'Pendente'),
   },
 ];
+
+// Entra sozinha quando a lista mistura confirmados e reservas, para dar para distinguir.
+const STATUS_COLUMN = {
+  key: 'status',
+  head: 'Status',
+  width: 28,
+  bold: true,
+  value: (seat) => attendanceInfo(seatAttendance(seat)).label,
+};
 
 function selectedPdfColumns(columns) {
   const picked = PDF_COLUMNS.filter((column) => columns?.[column.key]);
@@ -396,7 +405,7 @@ function widthsFor(columns) {
   return rounded;
 }
 
-function buildPdf(trip, passengers, columns, { reserved = 0, noAnswer = 0, groups = [] } = {}) {
+function buildPdf(trip, passengers, columns, { reserved = 0, noAnswer = 0, groups = [], includeReserved = false } = {}) {
   const doc = new jsPDF({ orientation: 'landscape', unit: 'mm', format: 'a4' });
   const pageWidth = doc.internal.pageSize.getWidth();
   const paid = passengers.filter((seat) => seat.is_paid).length;
@@ -408,6 +417,7 @@ function buildPdf(trip, passengers, columns, { reserved = 0, noAnswer = 0, group
         }
       : column
   ));
+  if (includeReserved) selected.push(STATUS_COLUMN);
   const widths = widthsFor(selected);
   const paymentIndex = selected.findIndex((column) => column.key === 'payment');
 
@@ -429,8 +439,12 @@ function buildPdf(trip, passengers, columns, { reserved = 0, noAnswer = 0, group
     `${paid} pagos`,
     countWord(passengers.length - paid, 'pendente', 'pendentes'),
   ];
-  // Só Confirmado sai na lista. O cabeçalho avisa quem ficou de fora e ainda ocupa lugar.
-  if (reserved > 0) summary.push(countWord(reserved, 'reserva', 'reservas'));
+  if (includeReserved) {
+    const confirmed = passengers.length - reserved;
+    summary.splice(1, 0, countWord(confirmed, 'confirmado', 'confirmados'), countWord(reserved, 'reserva', 'reservas'));
+  }
+  // O cabeçalho conta as reservas (dentro ou fora da lista) e quem ficou sem resposta.
+  if (!includeReserved && reserved > 0) summary.push(countWord(reserved, 'reserva', 'reservas'));
   if (noAnswer > 0) summary.push(`${noAnswer} sem resposta`);
   doc.text(summary.join('   ·   '), pageWidth - 14, 20, { align: 'right' });
 
@@ -624,19 +638,20 @@ export function createTripPdf(trip, passengers, columns, options) {
   return buildPdf(trip, passengers, columns, options);
 }
 
-export async function downloadTripPdf(trip, columns) {
+export async function downloadTripPdf(trip, columns, { includeReserved = false } = {}) {
   const { data, error } = await api.getPassengers(trip.id);
   if (error) throw new Error(error.message);
   const seats = data ?? [];
-  // Só quem está Confirmado sai na lista impressa.
-  const confirmed = seats.filter((seat) => seatAttendance(seat) === 'confirmado');
+  // Sai só Confirmado; com includeReserved, entram também as Reservas.
+  const statuses = includeReserved ? ['confirmado', 'reserva'] : ['confirmado'];
+  const listed = seats.filter((seat) => statuses.includes(seatAttendance(seat)));
   const reserved = seats.filter((seat) => seatAttendance(seat) === 'reserva').length;
   const noAnswer = seats.filter((seat) => seatAttendance(seat) === 'sem_resposta').length;
   let groups = [];
   if (columns?.groups) {
     const saved = await api.getTripGroups(trip.id);
     if (saved.error) throw new Error(saved.error.message);
-    groups = buildTravelGroups(confirmed, saved.data.groups);
+    groups = buildTravelGroups(listed, saved.data.groups);
   }
-  createTripPdf(trip, confirmed, columns, { reserved, noAnswer, groups }).save(tripPdfFileName(trip));
+  createTripPdf(trip, listed, columns, { reserved, noAnswer, groups, includeReserved }).save(tripPdfFileName(trip));
 }

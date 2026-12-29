@@ -14,7 +14,7 @@ Acesso: [https://excursao.questlyforms.com.br](https://excursao.questlyforms.com
 
 PWA: no iPhone, Compartilhar → Adicionar à Tela de Início. No Android, Instalar app (HTTPS do domínio público deixa instalar). No NAS o app sobe com Docker; os dados ficam em `data/database.sqlite` e não vão para o Git.
 
-Versão: o número em `package.json` sobe **em todo commit**. No computador a tela mostra `V1.15.2` (hoje). No celular não aparece. Correção = último número; função nova = do meio; mudança grande = o primeiro.
+Versão: o número em `package.json` sobe **em todo commit**. No computador a tela mostra `V1.16.0` (hoje). No celular não aparece. Correção = último número; função nova = do meio; mudança grande = o primeiro.
 
 O quadro ao lado da barra muda de cor por tela: Viagens (azul-cinza), Pessoas (areia), Referências (azul-claro), detalhe (sálvia), Ajustes (lavanda).
 
@@ -128,7 +128,7 @@ O quadro ao lado da barra muda de cor por tela: Viagens (azul-cinza), Pessoas (a
 - **Cancelado** é o antigo "não vai": linha **cinza**, nome **riscado**, pagamento cinza, **vaga livre**. Não conta em nada. A pessoa **não é apagada**; o N. fica **—** mas o lugar continua na ordem. Sair de Cancelado precisa de vaga livre.
 - **Mesmo telefone**: se outras linhas da viagem têm o mesmo telefone (família), o popup de Status mostra embaixo das opções **"Mudar também"**, com cada pessoa (N., nome, status atual) e uma caixinha **desmarcada**. Só muda quem for marcado, e só no Salvar. O telefone é comparado só pelos dígitos, sem o 55; telefone vazio ou curto não junta ninguém.
 - **WhatsApp** do passageiro abre um popup (nome, N., telefone e quem mais usa o número) com **Pedir confirmação** ou **Conversa livre**, e **Cancelar** / **Abrir WhatsApp**. O pedido de confirmação não cita nome (o número pode ser de uma família), traz trajeto e data em negrito, no máximo um emoji, e sorteia uma de três versões para não parecer robô. A saudação segue a hora. O texto só abre pronto; o pai envia.
-- O **PDF imprime só Confirmado**. O cabeçalho mostra quantas reservas e quantos sem resposta ficaram de fora.
+- O PDF imprime **Só confirmados** ou **Confirmados + Reservas**, conforme a escolha no popup Baixar lista. Sem resposta e Cancelado nunca saem. O cabeçalho mostra quantas reservas e quantos sem resposta há.
 - O topo da viagem mostra quantos confirmados, reservas, sem resposta e cancelados. Sempre abreviados e com largura fixa (`3 Conf.`, `17 Res.`, `0 S/R`, `1 Canc.`), para a tela não se mexer ao trocar um status; no celular ficam numa linha só. Segurar mostra por extenso.
 
 ## Popups e campos
@@ -166,7 +166,7 @@ O **voltar do celular** (e do navegador) fecha o popup aberto ou volta para a te
 ## WhatsApp
 
 - Ajustes grava **um** número. Esse número só serve para enviar a lista da viagem.
-- **Baixar** abre um popup para marcar as colunas do PDF (Número, Nome, Documento, Ref., Pagamento). A escolha fica lembrada. **Ref.** sai com o ponto do itinerário daquela viagem. Documento junta tipo e número. Sem Tipo e Telefone soltos. Sem quebra de linha. Sai **só quem está Confirmado**.
+- **Baixar** abre o popup **Baixar lista**: escolhe **Só confirmados** ou **Confirmados + Reservas** e, em **Colunas do PDF** (nasce fechado, abre no toque), marca as colunas (Número, Nome, Documento, Ref., Pagamento, Quem viaja junto, Anotações). As escolhas ficam lembradas. Com reservas, a coluna **Status** entra sozinha. **Ref.** sai com o ponto do itinerário daquela viagem. Documento junta tipo e número. Sem Tipo e Telefone soltos. Sem quebra de linha.
 - **Abrir**, na lista de viagens, só abre o WhatsApp do número dos Ajustes. Não baixa o PDF.
 - Mensagem da lista: Bom dia / Boa tarde / Boa noite, Cumpadre; cita a viagem; Abraço. No computador abre o WhatsApp no navegador.
 - Na lista de pessoas da viagem, a coluna **WhatsApp** abre um **popup** antes de abrir a conversa **daquela pessoa** (telefone do cadastro). Mostra nome, N., telefone e quem mais usa o mesmo número, com duas opções e **Cancelar** / **Abrir WhatsApp** (só acende depois de escolher):

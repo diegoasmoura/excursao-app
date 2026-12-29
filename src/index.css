@@ -2625,6 +2625,74 @@ html[data-layout='mobile'] .people-pick {
   background: var(--color-paid-bg);
 }
 
+.pdf-columns[hidden] {
+  display: none;
+}
+
+.pdf-columns p {
+  margin: 4px 0;
+  font-size: 16px;
+}
+
+.pdf-people {
+  display: grid;
+  /* Lado a lado; em tela muito estreita, uma embaixo da outra. */
+  grid-template-columns: repeat(auto-fit, minmax(146px, 1fr));
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.pdf-people .pdf-columns__row {
+  gap: 8px;
+  padding: 8px;
+  font-size: 16px;
+  line-height: 1.2;
+}
+
+.pdf-people .pdf-columns__row input {
+  width: 20px;
+  height: 20px;
+}
+
+.pdf-people .pdf-columns__row:focus-within,
+.pdf-columns__toggle:focus-visible {
+  outline: 3px solid var(--color-primary);
+  outline-offset: 2px;
+}
+
+.pdf-columns__toggle {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 48px;
+  margin-bottom: 8px;
+  padding: 8px 14px;
+  border: 1px solid var(--color-border);
+  background: #fff;
+  color: var(--color-primary);
+  font: inherit;
+  font-size: 17px;
+  font-weight: 700;
+  text-align: left;
+  cursor: pointer;
+}
+
+.pdf-columns__toggle small {
+  margin-left: auto;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--color-gray-dark);
+}
+
+.pdf-columns__toggle svg {
+  flex-shrink: 0;
+}
+
+.pdf-columns__toggle[aria-expanded='true'] svg {
+  transform: rotate(180deg);
+}
+
 .confirm-dialog:has(.pdf-columns) .confirm-dialog__actions .btn {
   min-height: 48px;
 }

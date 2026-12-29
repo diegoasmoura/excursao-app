@@ -2,6 +2,12 @@
 
 O que mudou em cada versão, do mais novo para o mais antigo. As regras completas estão no [README](README.md) e em [REGRAS](REGRAS.md).
 
+## V1.16.0 — 29/12/2026
+
+- O popup de baixar o PDF agora se chama **Baixar lista** e deixa escolher **Só confirmados** ou **Confirmados + Reservas**. A escolha fica lembrada.
+- **Colunas do PDF** nasce fechada, com o resumo (`4 de 7`), e abre no toque.
+- Com reservas, o PDF ganha a coluna **Status** e o cabeçalho conta confirmados e reservas.
+
 ## V1.15.2 — 25/12/2026
 
 - Documentação: este histórico, e README / REGRAS atualizados (popups, WhatsApp, PDF, cores de status, rotas da API).
